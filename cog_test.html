@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>뇌파 연계 4종 신경심리 인지검사</title>
+<style>
+  :root {
+    --bg: #F7F7F4;
+    --surface: #FFFFFF;
+    --surface-tint: #F1F2EE;
+    --stage-bg: #FAFBF9;
+    --ink: #18181B;
+    --ink-soft: #3F3F46;
+    --muted: #52525B;
+    --subtle: #71717A;
+    --line: #E4E4DF;
+    --line-strong: #D4D4CE;
+    --accent: #0F766E;
+    --accent-hover: #115E59;
+    --accent-soft: #EDF7F5;
+    --accent-bd: #99D5CD;
+    --warn: #B45309;
+    --warn-bg: #FEF7EC;
+    --warn-bd: #F5D099;
+    --danger: #B91C1C;
+    --danger-bg: #FEF2F2;
+    --danger-bd: #FECACA;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Pretendard Variable", "Pretendard", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.62;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Top Sticky Header */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(247, 247, 244, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .top-progress-track { height: 3px; background: var(--line); width: 100%; }
+  .top-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .top-bar-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: max-width 220ms ease;
+  }
+  body.testing-active .top-bar-inner { max-width: 1160px; }
+  .top-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .top-brand svg { color: var(--accent); flex-shrink: 0; }
+  .top-meta { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+
+  .container {
+    max-width: 860px;
+    margin: 22px auto 64px;
+    padding: 0 18px;
+    transition: max-width 220ms ease;
+  }
+  body.testing-active .container {
+    max-width: 1160px;
+    margin: 14px auto 28px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 18px;
+  }
+  body.testing-active #scrStage {
+    padding: 22px 28px 28px;
+    min-height: calc(100vh - 96px);
+    display: flex;
+    flex-direction: column;
+  }
+  .screen[hidden] { display: none !important; }
+
+  h1 { margin: 0 0 6px; font-size: 23px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.3; }
+  h2 { margin: 0 0 6px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+  h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--ink); }
+  .lead { margin: 0 0 18px; font-size: 14px; color: var(--muted); max-width: 66ch; }
+  .subsection { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+
+  /* Form */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 14px;
+  }
+  .field > label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface);
+    min-height: 40px;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+  }
+  .device-chip {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-tint);
+    border: 1px solid var(--line);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* Test Selection Cards */
+  .test-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .test-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 15px 16px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 140ms, background 140ms;
+  }
+  .test-item:hover { border-color: var(--accent); }
+  .test-item.checked { border-color: var(--accent); background: var(--accent-soft); }
+  .test-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+  .test-title { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  .test-meta { font-size: 12px; font-weight: 600; color: var(--accent); margin: 2px 0 4px; }
+  .test-desc { font-size: 12.5px; color: var(--muted); line-height: 1.48; }
+
+  /* Buttons */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; align-items: center; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 42px;
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 130ms, border-color 130ms;
+  }
+  .btn:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+  .btn.secondary:hover:not(:disabled) { background: var(--surface-tint); border-color: var(--subtle); }
+  .btn.ghost { background: transparent; color: var(--muted); border-color: var(--line); }
+  .btn.ghost:hover:not(:disabled) { background: var(--surface-tint); color: var(--ink); }
+  .btn.compact { min-height: 34px; padding: 5px 11px; font-size: 12.5px; }
+
+  .notice-strip {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--surface-tint);
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.55;
+    margin-top: 16px;
+  }
+  .notice-strip svg { flex-shrink: 0; margin-top: 2px; color: var(--muted); }
+
+  /* Focus Test Stage (International Clinical Window) */
+  .stage-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+  .phase-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-bd);
+  }
+  .phase-pill.practice {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: var(--warn-bd);
+  }
+  .stage-body {
+    flex: 1;
+    min-height: 460px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .intro-box { max-width: 660px; width: 100%; }
+  .rule-list { margin: 12px 0 18px; padding-left: 20px; color: var(--ink-soft); font-size: 14.5px; }
+  .rule-list li { margin-bottom: 7px; }
+
+  /* Test 1: Stroop (Full Focus Arena) */
+  .stroop-arena {
+    width: 100%;
+    max-width: 820px;
+    min-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--stage-bg);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+  }
+  .stroop-word {
+    font-size: 88px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    user-select: none;
+  }
+  .stroop-btns {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    width: 100%;
+    max-width: 820px;
+  }
+  .color-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 82px;
+    padding: 12px 10px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+    font-family: inherit;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 60ms, border-color 110ms, background 110ms;
+  }
+  .color-btn:hover { border-color: var(--ink); background: var(--surface-tint); }
+  .color-btn:active { transform: scale(0.97); }
+  .swatch { width: 32px; height: 10px; border-radius: 99px; }
+  .kbd-hint { font-size: 11.5px; color: var(--subtle); font-weight: 600; }
+
+  /* Test 2: CPT (Clinical Visual Field Arena) */
+  .cpt-stage-box {
+    width: 100%;
+    max-width: 780px;
+    min-height: 310px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: var(--radius);
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.04);
+  }
+  .cpt-letter {
+    font-size: 136px;
+    font-weight: 800;
+    color: #0F172A;
+    font-family: ui-monospace, "Cascadia Mono", "Consolas", sans-serif;
+    user-select: none;
+    line-height: 1;
+  }
+  .cpt-tap-btn {
+    width: 100%;
+    max-width: 560px;
+    min-height: 76px;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: var(--radius);
+    border: 2px solid var(--accent);
+    background: var(--accent);
+    color: #FFFFFF;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 50ms, background 110ms;
+  }
+  .cpt-tap-btn:hover { background: var(--accent-hover); }
+  .cpt-tap-btn:active { transform: scale(0.985); }
+
+  /* Test 3: Corsi Block (Kessels 2000 Exact 255:205 Board & 30x30mm Cubes) */
+  .corsi-status {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 14px;
+    min-height: 26px;
+  }
+  .corsi-board {
+    position: relative;
+    width: 100%;
+    max-width: 820px;
+    aspect-ratio: 255 / 205;
+    background: var(--surface-tint);
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius);
+    touch-action: manipulation;
+  }
+  .corsi-block {
+    position: absolute;
+    width: 11.76%;
+    height: 14.63%;
+    border-radius: 8px;
+    border: 2px solid #94A3B8;
+    background: #FFFFFF;
+    cursor: pointer;
+    transition: background 90ms, border-color 90ms, transform 70ms, box-shadow 90ms;
+  }
+  .corsi-block:disabled { cursor: default; }
+  .corsi-block.lit {
+    background: #0F766E;
+    border-color: #064E3B;
+    box-shadow: 0 0 0 5px rgba(15, 118, 110, 0.24);
+    transform: scale(1.05);
+  }
+  .corsi-block.clicked {
+    background: #14B8A6;
+    border-color: #0F766E;
+    transform: scale(0.96);
+  }
+  .corsi-block.wrong { background: var(--danger); border-color: #7F1D1D; }
+
+  /* Test 4: Trail Making Test A/B (International 25-Node A4 Landscape Board) */
+  .tmt-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 980px;
+    margin-bottom: 10px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .tmt-board-wrap { width: 100%; max-width: 980px; }
+  .tmt-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: var(--surface-tint);
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius);
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .tmt-node { cursor: pointer; }
+  .tmt-node:focus { outline: none; }
+  .tmt-node:focus-visible circle { stroke: var(--accent); stroke-width: 3.4; }
+  .tmt-node circle {
+    fill: #FFFFFF;
+    stroke: #334155;
+    stroke-width: 2.2;
+  }
+  .tmt-node text {
+    font-size: 19px;
+    font-weight: 700;
+    fill: #0F172A;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+  .tmt-node.done circle { fill: var(--accent); stroke: var(--accent-hover); }
+  .tmt-node.done text { fill: #FFFFFF; }
+  .tmt-node.hint circle { stroke: var(--accent); stroke-width: 3.2; fill: var(--accent-soft); }
+  .tmt-node.err circle { fill: var(--danger-bg); stroke: var(--danger); stroke-width: 3.2; }
+
+  .fb-line {
+    min-height: 26px;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .fb-ok { color: var(--accent); }
+  .fb-err { color: var(--danger); }
+
+  /* Summary Table */
+  .res-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
+  .res-table th, .res-table td {
+    text-align: left;
+    padding: 10px 9px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .res-table th {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--surface-tint);
+    border-top: 1.5px solid var(--ink);
+  }
+  .norm-ref-sub { font-size: 11.5px; color: var(--subtle); margin-top: 2px; }
+  .tier-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .tier-ok { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-bd); }
+  .tier-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-bd); }
+  .tier-alert { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-bd); }
+
+  .code-box {
+    width: 100%;
+    padding: 12px;
+    font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    word-break: break-all;
+    margin-top: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    background: var(--ink);
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 680px) {
+    .panel { padding: 18px 14px; }
+    body.testing-active #scrStage { padding: 14px 12px 20px; min-height: calc(100vh - 76px); }
+    .form-grid, .test-list { grid-template-columns: 1fr; }
+    .stroop-arena { min-height: 165px; }
+    .stroop-word { font-size: 56px; }
+    .stroop-btns { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .color-btn { min-height: 62px; font-size: 15px; }
+    .kbd-hint { display: none; }
+    .cpt-stage-box { min-height: 220px; }
+    .cpt-letter { font-size: 88px; }
+    .tmt-node text { font-size: 21px; }
+    .res-table { font-size: 12px; }
+    .res-table th, .res-table td { padding: 8px 5px; }
+  }
+</style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-progress-track"><div class="top-progress-bar" id="topProgress"></div></div>
+    <div class="top-bar-inner">
+      <div class="top-brand">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <span>뇌파 연계 4종 신경심리 인지검사</span>
+      </div>
+      <div class="top-meta" id="topStatus">대기 중</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SCREEN 1: HUB / SETUP -->
+    <section class="panel screen" id="scrHub" aria-labelledby="hubHeading">
+      <h1 id="hubHeading">객관적 인지 기능 4종 검사</h1>
+      <p class="lead">조용한 자리에서 화면을 보며 반응 속도와 집중력, 기억력을 측정합니다. 검사 시작 시 국제 표준 비율의 대형 집중 화면으로 자동 전환되며, 완료 후 생성된 코드를 담당자에게 보내시면 국제 학술 규범과 뇌파 결과가 함께 통합 분석됩니다.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="cName">성명 (선택)</label>
+          <input type="text" id="cName" placeholder="예: 김민수" maxlength="30" />
+        </div>
+        <div class="field">
+          <label for="cAge">만 나이 (연령 규범 보정용)</label>
+          <input type="number" id="cAge" min="5" max="110" step="0.1" placeholder="예: 29" />
+        </div>
+        <div class="field">
+          <label>실행 기기 자동 감지</label>
+          <div class="device-chip" id="deviceChip">PC 키보드/마우스</div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3>진행할 검사 선택</h3>
+        <div class="test-list" id="testSelectList">
+          <label class="test-item checked" data-test="stroop">
+            <input type="checkbox" id="chkStroop" checked onchange="syncTestChecks()" />
+            <div>
+              <div class="test-title">1. 스트룹 검사 (Stroop, 48시행)</div>
+              <div class="test-meta">약 1분 30초 · 갈등 억제 · 선택적 주의</div>
+              <div class="test-desc">글자 뜻이 아니라 글자에 칠해진 색깔을 빠르게 고릅니다.</div>
+            </div>
+          </label>
+          <label class="test-item checked" data-test="cpt">
+            <input type="checkbox" id="chkCpt" checked onchange="syncTestChecks()" />
+            <div>
+              <div class="test-title">2. 지속주의력 검사 (CPT, 120시행)</div>
+              <div class="test-meta">약 3분 · 집중 유지 · 충동 제동 · d'</div>
+              <div class="test-desc">X를 제외한 모든 글자가 뜰 때마다 최대한 빨리 누릅니다.</div>
+            </div>
+          </label>
+          <label class="test-item checked" data-test="corsi">
+            <input type="checkbox" id="chkCorsi" checked onchange="syncTestChecks()" />
+            <div>
+              <div class="test-title">3. 코르시 블록 (Corsi · 255×205 표준)</div>
+              <div class="test-meta">약 2분 · 시공간 작업기억 (Monaco 2013 규범)</div>
+              <div class="test-desc">불이 켜진 블록 순서를 정방향과 역방향으로 따라 누릅니다.</div>
+            </div>
+          </label>
+          <label class="test-item checked" data-test="tmt">
+            <input type="checkbox" id="chkTmt" checked onchange="syncTestChecks()" />
+            <div>
+              <div class="test-title">4. 트레일 메이킹 A/B (국제표준 25노드)</div>
+              <div class="test-meta">약 2분 · 처리속도 · 인지 전환 (Tombaugh 2004 규범)</div>
+              <div class="test-desc">숫자(1→25)와 숫자-한글 교대(1→가→2→나…→13)를 순서대로 잇습니다.</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="btnStartBattery" onclick="startBattery()">선택한 검사 시작</button>
+      </div>
+
+      <div class="notice-strip">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>모든 검사는 브라우저 안에서만 계산되며 외부 서버로 전송되지 않습니다. PC에서는 [전체 화면] 버튼을 눌러 집중 환경을 유지하는 것을 권장합니다.</span>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE FOCUS STAGE (FULL CLINICAL WINDOW) -->
+    <section class="panel screen" id="scrStage" hidden aria-live="polite">
+      <div class="stage-header">
+        <div>
+          <h2 id="stageTitle" style="margin:0;">검사 준비</h2>
+          <div style="font-size:13px; color:var(--muted);" id="stageSub"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="phase-pill" id="phasePill">안내</span>
+          <button type="button" class="btn secondary compact" id="btnFullscreen" onclick="toggleFullscreen()">전체 화면</button>
+          <button type="button" class="btn ghost compact" onclick="abortBattery()">처음으로</button>
+        </div>
+      </div>
+      <div class="stage-body" id="stageBody"></div>
+    </section>
+
+    <!-- SCREEN 3: COMPLETION & CODE -->
+    <section class="panel screen" id="scrDone" hidden aria-labelledby="doneHeading">
+      <h2 id="doneHeading">인지검사 완료 및 국제 학술 기준 결과</h2>
+      <p class="lead">고생하셨습니다. 아래 완료 코드를 복사해 검사 담당자에게 전달하시면, 뇌파(qEEG) 및 사전 문진 결과와 함께 모든 보고서에 통합 분석됩니다.</p>
+
+      <table class="res-table" id="summaryTable">
+        <thead>
+          <tr><th>검사 항목</th><th>실측 수행 결과</th><th>국제 학술 기준 (Z · 백분위)</th><th>참고 단계</th></tr>
+        </thead>
+        <tbody id="summaryTbody"></tbody>
+      </table>
+
+      <div class="subsection">
+        <h3>전달용 완료 코드 (EEGCOG1)</h3>
+        <textarea class="code-box" id="cogCodeOutput" rows="5" readonly aria-label="인지검사 완료 코드"></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn" onclick="copyCogCode()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>완료 코드 복사</span>
+          </button>
+          <button type="button" class="btn secondary" onclick="downloadCogJson()">JSON 파일 저장</button>
+          <button type="button" class="btn ghost" onclick="returnToHub()">다시 검사하기</button>
+        </div>
+      </div>
+
+      <div class="notice-strip">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>TMT A/B(25노드)는 Tombaugh(2004, N=911) 연령 규범표, 코르시 블록은 Monaco et al.(2013/2015, N=362)·Kessels(2000) 규범표, 스트룹·CPT는 MacLeod(1991)·Scarpina(2017)·Piper et al.(2016, PeerJ)·Hautus(1995) 공개 전산화 기준을 적용했습니다. 본 결과는 의학적 확정 진단이나 유료 상용 T점수가 아니며 qEEG 상담·전후 추적 참고용입니다.</span>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ============================================================================
+// Standard Utilities: CRC32 (IEEE), Base64URL, NormInv/NormCDF, Published Norms
+// ============================================================================
+const PARAMS = new URLSearchParams(window.location.search);
+const FAST_MODE = PARAMS.get("fast") === "1";
+
+const CRC32_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32Ascii(str) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < str.length; i++) {
+    c = CRC32_TABLE[(c ^ (str.charCodeAt(i) & 0xFF)) & 0xFF] ^ (c >>> 8);
+  }
+  return ((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, "0");
+}
+
+function utf8ToBase64Url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function erfApprox(x) {
+  const sign = x < 0 ? -1 : 1;
+  const ax = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * ax);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-ax * ax);
+  return sign * y;
+}
+function zToPct(z) {
+  const p = 0.5 * (1 + erfApprox(z / Math.SQRT2)) * 100;
+  return Math.round(Math.min(99, Math.max(1, p)) * 10) / 10;
+}
+
+function normInv(p) {
+  const pc = Math.min(1 - 1e-9, Math.max(1e-9, p));
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const pLo = 0.02425, pHi = 1 - pLo;
+  if (pc < pLo) {
+    const q = Math.sqrt(-2 * Math.log(pc));
+    return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+  }
+  if (pc <= pHi) {
+    const q = pc - 0.5, r = q * q;
+    return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+  }
+  const q = Math.sqrt(-2 * Math.log(1 - pc));
+  return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+}
+
+function hautusDPrime(hits, nT, fa, nNT) {
+  if (nT <= 0 || nNT <= 0) return 0;
+  return Math.round((normInv((hits + 0.5) / (nT + 1)) - normInv((fa + 0.5) / (nNT + 1))) * 100) / 100;
+}
+
+// Published International Normative Tables (exact parity with engine/cog_battery.py)
+const TOMBAUGH_2004_TMT25 = [
+  [18, 24.99, 22.93, 6.87, 48.97, 12.69, "18-24세"],
+  [25, 34.99, 24.40, 8.71, 50.68, 12.36, "25-34세"],
+  [35, 44.99, 28.54, 10.09, 58.46, 16.41, "35-44세"],
+  [45, 54.99, 31.78, 9.93, 63.76, 14.42, "45-54세"],
+  [55, 59.99, 31.72, 10.14, 68.74, 21.02, "55-59세"],
+  [60, 64.99, 31.32, 7.01, 64.58, 18.59, "60-64세"],
+  [65, 69.99, 33.84, 6.69, 67.12, 9.31, "65-69세"],
+  [70, 74.99, 40.13, 14.48, 86.27, 24.07, "70-74세"],
+  [75, 79.99, 41.74, 15.32, 100.68, 44.16, "75-79세"],
+  [80, 120, 55.32, 21.28, 132.15, 42.95, "80세 이상"]
+];
+const MONACO_2013_CORSI_FWD = [
+  [18, 30.99, 6.00, 1.09, "18-30세"],
+  [31, 40.99, 5.94, 1.06, "31-40세"],
+  [41, 50.99, 5.50, 1.02, "41-50세"],
+  [51, 60.99, 5.56, 1.02, "51-60세"],
+  [61, 70.99, 5.17, 0.98, "61-70세"],
+  [71, 80.99, 5.02, 0.75, "71-80세"],
+  [81, 120, 4.42, 0.89, "81세 이상"]
+];
+
+function mean(arr) { return arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : 0; }
+function sd(arr) {
+  if (arr.length < 2) return 0;
+  const m = mean(arr);
+  return Math.sqrt(arr.reduce((s, x) => s + (x - m) * (x - m), 0) / (arr.length - 1));
+}
+function round1(x) { return Math.round(x * 10) / 10; }
+function round2(x) { return Math.round(x * 100) / 100; }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function detectDeviceType() {
+  const touch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+  const narrow = window.innerWidth <= 900;
+  return (touch && narrow) ? "mobile" : "pc";
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function toggleFullscreen() {
+  const btn = document.getElementById("btnFullscreen");
+  if (!document.fullscreenElement) {
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  } else if (document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+  if (btn) btn.textContent = document.fullscreenElement ? "창 모드" : "전체 화면";
+}
+document.addEventListener("fullscreenchange", () => {
+  const btn = document.getElementById("btnFullscreen");
+  if (btn) btn.textContent = document.fullscreenElement ? "창 모드" : "전체 화면";
+});
+
+// ============================================================================
+// Battery Controller State
+// ============================================================================
+const session = {
+  queue: [],
+  qIdx: 0,
+  device: detectDeviceType(),
+  results: {},
+  timers: [],
+  keyHandler: null,
+  activeRunId: 0
+};
+
+function clearStageHooks() {
+  session.activeRunId += 1;
+  while (session.timers.length) clearTimeout(session.timers.pop());
+  if (session.keyHandler) {
+    window.removeEventListener("keydown", session.keyHandler);
+    session.keyHandler = null;
+  }
+}
+
+function setTimer(fn, ms) {
+  const id = setTimeout(fn, ms);
+  session.timers.push(id);
+  return id;
+}
+
+function showScreen(id) {
+  for (const sid of ["scrHub", "scrStage", "scrDone"]) {
+    document.getElementById(sid).hidden = (sid !== id);
+  }
+  document.body.classList.toggle("testing-active", id === "scrStage");
+  if (id !== "scrStage" && document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function setTopProgress(pct, txt) {
+  document.getElementById("topProgress").style.width = Math.max(0, Math.min(100, pct)) + "%";
+  document.getElementById("topStatus").textContent = txt;
+}
+
+function syncTestChecks() {
+  let n = 0;
+  document.querySelectorAll("#testSelectList .test-item").forEach(lbl => {
+    const cb = lbl.querySelector("input");
+    lbl.classList.toggle("checked", cb.checked);
+    if (cb.checked) n++;
+  });
+  document.getElementById("btnStartBattery").disabled = (n === 0);
+}
+
+function startBattery() {
+  clearStageHooks();
+  session.queue = [];
+  if (document.getElementById("chkStroop").checked) session.queue.push("stroop");
+  if (document.getElementById("chkCpt").checked) session.queue.push("cpt");
+  if (document.getElementById("chkCorsi").checked) session.queue.push("corsi");
+  if (document.getElementById("chkTmt").checked) session.queue.push("tmt");
+  if (!session.queue.length) return;
+  session.qIdx = 0;
+  session.results = {};
+  session.device = detectDeviceType();
+  showScreen("scrStage");
+  runNextTest();
+}
+
+function abortBattery() {
+  clearStageHooks();
+  showScreen("scrHub");
+  setTopProgress(0, "대기 중");
+}
+
+function returnToHub() {
+  clearStageHooks();
+  showScreen("scrHub");
+  setTopProgress(0, "대기 중");
+}
+
+function runNextTest() {
+  clearStageHooks();
+  if (session.qIdx >= session.queue.length) {
+    finishBattery();
+    return;
+  }
+  const key = session.queue[session.qIdx];
+  const basePct = Math.round((session.qIdx / session.queue.length) * 100);
+  setTopProgress(basePct, `검사 ${session.qIdx + 1} / ${session.queue.length}`);
+  if (key === "stroop") introStroop();
+  else if (key === "cpt") introCpt();
+  else if (key === "corsi") introCorsi();
+  else if (key === "tmt") introTmt();
+}
+
+function completeCurrentTest(key, metricObj) {
+  session.results[key] = metricObj;
+  session.qIdx += 1;
+  runNextTest();
+}
+
+// ============================================================================
+// TEST 1: STROOP COLOR-WORD TEST (48 trials: 24 congruent / 24 incongruent)
+// ============================================================================
+const STROOP_COLORS = [
+  { key: "R", name: "빨강", hex: "#DC2626", kbd: "1" },
+  { key: "B", name: "파랑", hex: "#2563EB", kbd: "2" },
+  { key: "G", name: "초록", hex: "#15803D", kbd: "3" },
+  { key: "Y", name: "노랑", hex: "#CA8A04", kbd: "4" }
+];
+
+function buildStroopTrials(nCong, nIncong) {
+  const list = [];
+  for (let i = 0; i < nCong; i++) {
+    const c = STROOP_COLORS[i % 4];
+    list.push({ word: c.name, colorKey: c.key, hex: c.hex, cong: true });
+  }
+  const pairs = [];
+  for (const w of STROOP_COLORS) {
+    for (const c of STROOP_COLORS) {
+      if (w.key !== c.key) pairs.push({ word: w.name, colorKey: c.key, hex: c.hex, cong: false });
+    }
+  }
+  for (let i = 0; i < nIncong; i++) list.push(Object.assign({}, pairs[i % pairs.length]));
+  return shuffle(list);
+}
+
+function introStroop() {
+  document.getElementById("stageTitle").textContent = "스트룹 검사 (Stroop)";
+  document.getElementById("stageSub").textContent = "글자 뜻이 아니라 글자에 칠해진 색깔을 빠르게 고릅니다";
+  const pill = document.getElementById("phasePill");
+  pill.textContent = "안내";
+  pill.className = "phase-pill";
+  document.getElementById("stageBody").innerHTML = `
+    <div class="intro-box">
+      <h3>검사 방법</h3>
+      <ul class="rule-list">
+        <li>화면 중앙에 색깔 이름이 크게 나타납니다.</li>
+        <li><strong>글자의 뜻을 읽지 말고, 글자에 칠해진 색깔</strong> 버튼을 최대한 빠르고 정확하게 눌러 주세요.</li>
+        <li>예: 파란색으로 적힌 <strong style="color:#2563EB;">빨강</strong>이 나오면 <strong>파랑</strong>을 누릅니다.</li>
+        <li>PC에서는 키보드 숫자 <strong>1(빨강) · 2(파랑) · 3(초록) · 4(노랑)</strong>으로도 누를 수 있습니다.</li>
+      </ul>
+      <div class="btn-row">
+        <button type="button" class="btn" id="btnStroopPractice" onclick="runStroop(true)">연습 시작 (${FAST_MODE ? 2 : 4}문항)</button>
+      </div>
+    </div>
+  `;
+}
+
+function runStroop(isPractice) {
+  clearStageHooks();
+  const runId = session.activeRunId;
+  const trials = isPractice
+    ? buildStroopTrials(FAST_MODE ? 1 : 2, FAST_MODE ? 1 : 2)
+    : buildStroopTrials(FAST_MODE ? 4 : 24, FAST_MODE ? 4 : 24);
+  let idx = 0;
+  let onset = 0;
+  let accepting = false;
+  const congRts = [], incongRts = [];
+  let congOk = 0, congN = 0, incongOk = 0, incongN = 0;
+
+  const pill = document.getElementById("phasePill");
+  pill.textContent = isPractice ? "연습" : "본검사";
+  pill.className = "phase-pill" + (isPractice ? " practice" : "");
+
+  document.getElementById("stageBody").innerHTML = `
+    <div class="stroop-arena"><div class="stroop-word" id="stroopStim">+</div></div>
+    <div class="stroop-btns" id="stroopBtns">
+      ${STROOP_COLORS.map(c => `
+        <button type="button" class="color-btn" data-key="${c.key}">
+          <span class="swatch" style="background:${c.hex};"></span>
+          <span>${c.name}</span>
+          <span class="kbd-hint">키보드 ${c.kbd}</span>
+        </button>
+      `).join("")}
+    </div>
+    <div class="fb-line" id="stroopFb"></div>
+  `;
+
+  function showTrial() {
+    if (runId !== session.activeRunId) return;
+    if (idx >= trials.length) {
+      if (isPractice) {
+        document.getElementById("stageBody").innerHTML = `
+          <div class="intro-box">
+            <h3>연습을 마쳤습니다</h3>
+            <p class="lead">이제 본 검사(${FAST_MODE ? 8 : 48}문항)를 시작합니다. 정오 표시 없이 자동으로 넘어갑니다.</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="btnStroopReal" onclick="runStroop(false)">본 검사 시작</button>
+            </div>
+          </div>
+        `;
+      } else {
+        const crt = round1(mean(congRts));
+        const irt = round1(mean(incongRts));
+        completeCurrentTest("stroop", {
+          nt: trials.length,
+          crt,
+          irt,
+          int: round1(irt - crt),
+          ca: congN ? round1((congOk / congN) * 100) : 0,
+          ia: incongN ? round1((incongOk / incongN) * 100) : 0
+        });
+      }
+      return;
+    }
+    const tr = trials[idx];
+    document.getElementById("stageSub").textContent = `${isPractice ? "연습" : "본검사"} ${idx + 1} / ${trials.length}`;
+    const stim = document.getElementById("stroopStim");
+    stim.textContent = "+";
+    stim.style.color = "#94A3B8";
+    accepting = false;
+    setTimer(() => {
+      if (runId !== session.activeRunId) return;
+      requestAnimationFrame(() => {
+        if (runId !== session.activeRunId) return;
+        stim.textContent = tr.word;
+        stim.style.color = tr.hex;
+        onset = performance.now();
+        accepting = true;
+      });
+    }, FAST_MODE ? 60 : 350);
+  }
+
+  function handleAnswer(choiceKey) {
+    if (!accepting || runId !== session.activeRunId) return;
+    const rt = performance.now() - onset;
+    if (rt < 80 && !FAST_MODE) return;
+    accepting = false;
+    const tr = trials[idx];
+    const ok = choiceKey === tr.colorKey;
+    if (!isPractice) {
+      if (tr.cong) { congN++; if (ok) { congOk++; congRts.push(rt); } }
+      else { incongN++; if (ok) { incongOk++; incongRts.push(rt); } }
+    } else {
+      const fb = document.getElementById("stroopFb");
+      fb.textContent = ok ? `정답 (${Math.round(rt)}ms)` : "글자 뜻이 아니라 글자 색깔을 눌러 주세요";
+      fb.className = "fb-line " + (ok ? "fb-ok" : "fb-err");
+    }
+    idx += 1;
+    setTimer(showTrial, isPractice ? (FAST_MODE ? 80 : 520) : (FAST_MODE ? 30 : 120));
+  }
+
+  document.querySelectorAll("#stroopBtns .color-btn").forEach(btn => {
+    btn.onclick = () => handleAnswer(btn.dataset.key);
+  });
+  session.keyHandler = (e) => {
+    const map = { "1": "R", "2": "B", "3": "G", "4": "Y" };
+    if (map[e.key]) { e.preventDefault(); handleAnswer(map[e.key]); }
+  };
+  window.addEventListener("keydown", session.keyHandler);
+  showTrial();
+}
+
+// ============================================================================
+// TEST 2: CPT (Conners Paradigm, 120 trials, 250ms flash, 20% X, Hautus d')
+// ============================================================================
+const CPT_TARGET_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWYZ".split("");
+
+function buildCptTrials(total) {
+  const nX = Math.max(1, Math.round(total * 0.2));
+  const nT = total - nX;
+  const isis = FAST_MODE ? [260, 320, 380] : [1000, 1500, 2000];
+  const raw = [];
+  for (let i = 0; i < nX; i++) raw.push({ letter: "X", isTarget: false });
+  for (let i = 0; i < nT; i++) raw.push({ letter: CPT_TARGET_LETTERS[i % CPT_TARGET_LETTERS.length], isTarget: true });
+  return shuffle(raw).map((t, i) => Object.assign(t, { isi: isis[i % isis.length] }));
+}
+
+function introCpt() {
+  document.getElementById("stageTitle").textContent = "지속주의력 검사 (CPT)";
+  document.getElementById("stageSub").textContent = "X는 누르지 않고 참고, X를 제외한 모든 글자에 반응합니다";
+  const pill = document.getElementById("phasePill");
+  pill.textContent = "안내";
+  pill.className = "phase-pill";
+  document.getElementById("stageBody").innerHTML = `
+    <div class="intro-box">
+      <h3>검사 방법</h3>
+      <ul class="rule-list">
+        <li>화면 중앙에 알파벳 한 글자가 0.25초 동안 짧게 깜빡입니다.</li>
+        <li><strong>X를 제외한 모든 글자</strong>가 나오면 즉시 <strong>스페이스바</strong> 또는 아래 <strong>[반응하기]</strong> 버튼을 눌러 주세요.</li>
+        <li><strong>X</strong>가 나왔을 때는 <strong>절대 누르지 말고 참아 주세요.</strong></li>
+        <li>글자가 나오는 간격이 1~2초 사이로 달라지므로 끝까지 집중해 주세요.</li>
+      </ul>
+      <div class="btn-row">
+        <button type="button" class="btn" id="btnCptPractice" onclick="runCpt(true)">연습 시작 (${FAST_MODE ? 3 : 6}문항)</button>
+      </div>
+    </div>
+  `;
+}
+
+function runCpt(isPractice) {
+  clearStageHooks();
+  const runId = session.activeRunId;
+  const trials = buildCptTrials(isPractice ? (FAST_MODE ? 3 : 6) : (FAST_MODE ? 12 : 120));
+  let idx = 0;
+  let onset = 0;
+  let responded = false;
+  let activeTrial = null;
+
+  let nTarget = 0, nNonTarget = 0, hits = 0, omissions = 0, commissions = 0;
+  const allHitRts = [], half1Rts = [], half2Rts = [];
+
+  const pill = document.getElementById("phasePill");
+  pill.textContent = isPractice ? "연습" : "본검사";
+  pill.className = "phase-pill" + (isPractice ? " practice" : "");
+
+  document.getElementById("stageBody").innerHTML = `
+    <div class="cpt-stage-box"><div class="cpt-letter" id="cptLetter"></div></div>
+    <button type="button" class="cpt-tap-btn" id="cptTapBtn">반응하기 (X 제외 · 스페이스바)</button>
+    <div class="fb-line" id="cptFb"></div>
+  `;
+
+  function finalizeTrialIfUnanswered() {
+    if (!activeTrial) return;
+    if (!isPractice) {
+      if (activeTrial.isTarget) {
+        nTarget++;
+        if (!responded) omissions++;
+      } else {
+        nNonTarget++;
+      }
+    } else if (!responded && activeTrial.isTarget) {
+      const fb = document.getElementById("cptFb");
+      fb.textContent = "X가 아닌 글자에는 눌러 주세요";
+      fb.className = "fb-line fb-err";
+    }
+    activeTrial = null;
+  }
+
+  function onRespond() {
+    if (!activeTrial || responded || runId !== session.activeRunId) return;
+    const rt = performance.now() - onset;
+    if (rt < 80 && !FAST_MODE) return;
+    responded = true;
+    const fb = document.getElementById("cptFb");
+    if (activeTrial.isTarget) {
+      if (!isPractice) {
+        hits++;
+        allHitRts.push(rt);
+        if (idx < trials.length / 2) half1Rts.push(rt);
+        else half2Rts.push(rt);
+      } else {
+        fb.textContent = `잘하셨습니다 (${Math.round(rt)}ms)`;
+        fb.className = "fb-line fb-ok";
+      }
+    } else {
+      if (!isPractice) commissions++;
+      else {
+        fb.textContent = "X가 나올 때는 누르지 말고 참아 주세요";
+        fb.className = "fb-line fb-err";
+      }
+    }
+  }
+
+  function nextTrial() {
+    if (runId !== session.activeRunId) return;
+    finalizeTrialIfUnanswered();
+    if (idx >= trials.length) {
+      if (isPractice) {
+        document.getElementById("stageBody").innerHTML = `
+          <div class="intro-box">
+            <h3>연습을 마쳤습니다</h3>
+            <p class="lead">이제 본 검사(${FAST_MODE ? 12 : 120}회)를 진행합니다. X만 참고 나머지 글자에 빠르게 반응해 주세요.</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="btnCptReal" onclick="runCpt(false)">본 검사 시작</button>
+            </div>
+          </div>
+        `;
+      } else {
+        const mRt = round1(mean(allHitRts));
+        const sdRt = round1(sd(allHitRts));
+        const cvRt = mRt > 0 ? round1((sdRt / mRt) * 100) : 0;
+        const omPct = nTarget > 0 ? round1((omissions / nTarget) * 100) : 0;
+        const cmPct = nNonTarget > 0 ? round1((commissions / nNonTarget) * 100) : 0;
+        const dp = hautusDPrime(hits, nTarget, commissions, nNonTarget);
+        const ft = (half1Rts.length && half2Rts.length) ? round1(mean(half2Rts) - mean(half1Rts)) : 0;
+        completeCurrentTest("cpt", {
+          nt: trials.length, rt: mRt, sd: sdRt, cv: cvRt, om: omPct, cm: cmPct, dp, ft
+        });
+      }
+      return;
+    }
+    const tr = trials[idx];
+    document.getElementById("stageSub").textContent = `${isPractice ? "연습" : "본검사"} ${idx + 1} / ${trials.length}`;
+    const letterEl = document.getElementById("cptLetter");
+    responded = false;
+    activeTrial = tr;
+    requestAnimationFrame(() => {
+      if (runId !== session.activeRunId) return;
+      letterEl.textContent = tr.letter;
+      onset = performance.now();
+      setTimer(() => {
+        if (runId !== session.activeRunId) return;
+        letterEl.textContent = "";
+      }, FAST_MODE ? 140 : 250);
+      setTimer(() => {
+        idx += 1;
+        nextTrial();
+      }, tr.isi);
+    });
+  }
+
+  document.getElementById("cptTapBtn").onclick = onRespond;
+  session.keyHandler = (e) => {
+    if (e.code === "Space" || e.key === " ") { e.preventDefault(); onRespond(); }
+  };
+  window.addEventListener("keydown", session.keyHandler);
+  nextTrial();
+}
+
+// ============================================================================
+// TEST 3: CORSI BLOCK-TAPPING TASK (Kessels 2000 255x205mm Board, Fwd + Bwd)
+// ============================================================================
+const CORSI_COORDS = [
+  { x: 51, y: 11 }, { x: 11, y: 19 }, { x: 75, y: 26 },
+  { x: 31, y: 39 }, { x: 58, y: 45 }, { x: 8, y: 58 },
+  { x: 79, y: 61 }, { x: 27, y: 74 }, { x: 53, y: 78 }
+];
+
+function genCorsiSeq(len) {
+  const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  return shuffle(pool).slice(0, len);
+}
+
+function introCorsi() {
+  document.getElementById("stageTitle").textContent = "코르시 블록 검사 (Corsi · Kessels 2000 표준)";
+  document.getElementById("stageSub").textContent = "255×205mm 국제 표준 비율 보드에서 블록 순서를 기억해 따라 누릅니다";
+  const pill = document.getElementById("phasePill");
+  pill.textContent = "안내";
+  pill.className = "phase-pill";
+  document.getElementById("stageBody").innerHTML = `
+    <div class="intro-box">
+      <h3>검사 방법</h3>
+      <ul class="rule-list">
+        <li>국제 표준 비율(255×205mm) 보드 위 9개 블록 중 몇 개에 순서대로 불이 켜집니다.</li>
+        <li>먼저 <strong>정방향(켜진 순서 그대로)</strong>을 진행한 뒤, <strong>역방향(켜진 순서 거꾸로)</strong>을 진행합니다.</li>
+        <li>2칸부터 시작해 맞히면 한 칸씩 길어지고, 같은 길이에서 두 번 연속 틀리면 다음 단계로 넘어갑니다.</li>
+      </ul>
+      <div class="btn-row">
+        <button type="button" class="btn" id="btnCorsiStart" onclick="runCorsiPhase('fwd')">정방향 시작</button>
+      </div>
+    </div>
+  `;
+}
+
+let corsiState = { fwdSpan: 0, fwdCorrect: 0, bwdSpan: 0, bwdCorrect: 0 };
+
+function runCorsiPhase(dir) {
+  clearStageHooks();
+  const runId = session.activeRunId;
+  const isFwd = dir === "fwd";
+  if (isFwd) corsiState = { fwdSpan: 0, fwdCorrect: 0, bwdSpan: 0, bwdCorrect: 0 };
+
+  const pill = document.getElementById("phasePill");
+  pill.textContent = isFwd ? "정방향" : "역방향";
+  pill.className = "phase-pill";
+
+  const maxSpan = FAST_MODE ? 3 : 9;
+  const trialsPerSpan = FAST_MODE ? 1 : 2;
+  let span = 2;
+  let subTrial = 0;
+  let spanMisses = 0;
+  let bestSpan = 0;
+  let totalCorrect = 0;
+  let seq = [];
+  let userClicks = [];
+  let inputOpen = false;
+
+  document.getElementById("stageBody").innerHTML = `
+    <div class="corsi-status" id="corsiStatus">준비 중...</div>
+    <div class="corsi-board" id="corsiBoard">
+      ${CORSI_COORDS.map((pt, i) => `
+        <button type="button" class="corsi-block" data-idx="${i}"
+          style="left:${pt.x}%; top:${pt.y}%;" aria-label="블록 ${i + 1}" disabled></button>
+      `).join("")}
+    </div>
+    <div class="fb-line" id="corsiFb"></div>
+  `;
+
+  const blocks = Array.from(document.querySelectorAll("#corsiBoard .corsi-block"));
+  function setBlocksEnabled(en) { blocks.forEach(b => { b.disabled = !en; }); }
+
+  function finishPhase() {
+    if (isFwd) {
+      corsiState.fwdSpan = bestSpan;
+      corsiState.fwdCorrect = totalCorrect;
+      document.getElementById("stageBody").innerHTML = `
+        <div class="intro-box">
+          <h3>정방향 완료 (최대 ${bestSpan}칸)</h3>
+          <p class="lead">이제 <strong>역방향</strong>을 진행합니다. 불이 켜진 순서의 <strong>거꾸로(마지막에 켜진 블록부터)</strong> 눌러 주세요.</p>
+          <div class="btn-row">
+            <button type="button" class="btn" id="btnCorsiBwd" onclick="runCorsiPhase('bwd')">역방향 시작</button>
+          </div>
+        </div>
+      `;
+    } else {
+      corsiState.bwdSpan = bestSpan;
+      corsiState.bwdCorrect = totalCorrect;
+      completeCurrentTest("corsi", {
+        fs: corsiState.fwdSpan,
+        bs: corsiState.bwdSpan,
+        ft: corsiState.fwdSpan * corsiState.fwdCorrect,
+        bt: corsiState.bwdSpan * corsiState.bwdCorrect
+      });
+    }
+  }
+
+  function startTrial() {
+    if (runId !== session.activeRunId) return;
+    if (span > maxSpan) { finishPhase(); return; }
+    seq = genCorsiSeq(span);
+    userClicks = [];
+    inputOpen = false;
+    setBlocksEnabled(false);
+    blocks.forEach(b => b.classList.remove("lit", "clicked", "wrong"));
+    document.getElementById("corsiFb").textContent = "";
+    document.getElementById("stageSub").textContent = `${isFwd ? "정방향" : "역방향"} · ${span}칸 기억 (${subTrial + 1}/${trialsPerSpan})`;
+    document.getElementById("corsiStatus").textContent = "불이 켜지는 순서를 집중해서 지켜보세요";
+    window._lastCorsiExpected = isFwd ? seq.slice() : seq.slice().reverse();
+
+    const litMs = FAST_MODE ? 70 : 1000;
+    const gapMs = FAST_MODE ? 35 : 250;
+    let tOff = FAST_MODE ? 50 : 500;
+    seq.forEach((bIdx) => {
+      setTimer(() => { if (runId === session.activeRunId) blocks[bIdx].classList.add("lit"); }, tOff);
+      setTimer(() => { if (runId === session.activeRunId) blocks[bIdx].classList.remove("lit"); }, tOff + litMs);
+      tOff += litMs + gapMs;
+    });
+    setTimer(() => {
+      if (runId !== session.activeRunId) return;
+      inputOpen = true;
+      setBlocksEnabled(true);
+      document.getElementById("corsiStatus").textContent = isFwd
+        ? `켜진 순서대로 ${span}개 블록을 눌러 주세요`
+        : `마지막에 켜진 블록부터 거꾸로 ${span}개 눌러 주세요`;
+    }, tOff);
+  }
+
+  blocks.forEach(btn => {
+    btn.onclick = () => {
+      if (!inputOpen || runId !== session.activeRunId) return;
+      const bi = Number(btn.dataset.idx);
+      userClicks.push(bi);
+      btn.classList.add("clicked");
+      setTimer(() => btn.classList.remove("clicked"), 180);
+      if (userClicks.length < span) return;
+      inputOpen = false;
+      setBlocksEnabled(false);
+      const expected = isFwd ? seq : seq.slice().reverse();
+      const ok = expected.every((v, k) => v === userClicks[k]);
+      const fb = document.getElementById("corsiFb");
+      if (ok) {
+        totalCorrect++;
+        bestSpan = Math.max(bestSpan, span);
+        fb.textContent = "정답입니다";
+        fb.className = "fb-line fb-ok";
+      } else {
+        spanMisses++;
+        fb.textContent = "순서가 달랐습니다";
+        fb.className = "fb-line fb-err";
+      }
+      subTrial += 1;
+      setTimer(() => {
+        if (runId !== session.activeRunId) return;
+        if (spanMisses >= trialsPerSpan) { finishPhase(); return; }
+        if (subTrial >= trialsPerSpan) {
+          span += 1;
+          subTrial = 0;
+          spanMisses = 0;
+        }
+        startTrial();
+      }, FAST_MODE ? 60 : 650);
+    };
+  });
+
+  startTrial();
+}
+
+// ============================================================================
+// TEST 4: TRAIL MAKING TEST A & B (International Standard 25 Nodes, 920x640)
+// ============================================================================
+// Mathematically verified >= 80.6px min center-to-center spacing (r=26px, 0 overlap)
+const TMT_A_PRACTICE = [
+  { l: "1", x: 180, y: 310 }, { l: "2", x: 340, y: 170 }, { l: "3", x: 520, y: 260 },
+  { l: "4", x: 710, y: 180 }, { l: "5", x: 690, y: 430 }, { l: "6", x: 380, y: 450 }
+];
+const TMT_B_PRACTICE = [
+  { l: "1", x: 190, y: 360 }, { l: "가", x: 330, y: 170 }, { l: "2", x: 530, y: 240 },
+  { l: "나", x: 720, y: 175 }, { l: "3", x: 695, y: 440 }, { l: "다", x: 410, y: 460 }
+];
+const TMT_A_NODES_25 = [
+  { l: "1", x: 105, y: 320 }, { l: "2", x: 225, y: 180 }, { l: "3", x: 395, y: 245 },
+  { l: "4", x: 535, y: 115 }, { l: "5", x: 705, y: 185 }, { l: "6", x: 825, y: 295 },
+  { l: "7", x: 765, y: 455 }, { l: "8", x: 585, y: 485 }, { l: "9", x: 445, y: 380 },
+  { l: "10", x: 295, y: 475 }, { l: "11", x: 125, y: 525 }, { l: "12", x: 95, y: 420 },
+  { l: "13", x: 190, y: 315 }, { l: "14", x: 315, y: 280 }, { l: "15", x: 465, y: 205 },
+  { l: "16", x: 625, y: 105 }, { l: "17", x: 815, y: 115 }, { l: "18", x: 845, y: 405 },
+  { l: "19", x: 685, y: 555 }, { l: "20", x: 495, y: 570 }, { l: "21", x: 310, y: 575 },
+  { l: "22", x: 160, y: 110 }, { l: "23", x: 325, y: 95 }, { l: "24", x: 645, y: 315 },
+  { l: "25", x: 515, y: 310 }
+];
+const TMT_B_NODES_25 = [
+  { l: "1", x: 120, y: 255 }, { l: "가", x: 275, y: 110 }, { l: "2", x: 430, y: 210 },
+  { l: "나", x: 615, y: 100 }, { l: "3", x: 795, y: 180 }, { l: "다", x: 735, y: 345 },
+  { l: "4", x: 830, y: 490 }, { l: "라", x: 635, y: 540 }, { l: "5", x: 465, y: 455 },
+  { l: "마", x: 305, y: 545 }, { l: "6", x: 115, y: 500 }, { l: "바", x: 105, y: 375 },
+  { l: "7", x: 215, y: 295 }, { l: "사", x: 365, y: 335 }, { l: "8", x: 530, y: 295 },
+  { l: "아", x: 665, y: 220 }, { l: "9", x: 835, y: 280 }, { l: "자", x: 775, y: 575 },
+  { l: "10", x: 550, y: 580 }, { l: "차", x: 375, y: 465 }, { l: "11", x: 205, y: 430 },
+  { l: "카", x: 155, y: 115 }, { l: "12", x: 385, y: 95 }, { l: "타", x: 545, y: 175 },
+  { l: "13", x: 665, y: 415 }
+];
+
+let tmtState = { aSec: 0, aErr: 0, bSec: 0, bErr: 0 };
+
+function introTmt() {
+  document.getElementById("stageTitle").textContent = "트레일 메이킹 검사 A/B (국제표준 25노드)";
+  document.getElementById("stageSub").textContent = "Tombaugh (2004) 국제 표준 25개 원을 빠르고 정확하게 이어 누릅니다";
+  const pill = document.getElementById("phasePill");
+  pill.textContent = "안내";
+  pill.className = "phase-pill";
+  document.getElementById("stageBody").innerHTML = `
+    <div class="intro-box">
+      <h3>검사 방법</h3>
+      <ul class="rule-list">
+        <li><strong>A형 (25개)</strong>: 숫자 <strong>1 → 2 → 3 … → 25</strong> 순서대로 끝까지 누릅니다.</li>
+        <li><strong>B형 (25개)</strong>: 숫자와 한글을 번갈아 <strong>1 → 가 → 2 → 나 → 3 → 다 … → 타 → 13</strong> 순서대로 누릅니다.</li>
+        <li>각 본검사 전에 6개 원으로 짧은 연습을 먼저 진행합니다. 틀린 원을 누르면 빨갛게 표시됩니다.</li>
+      </ul>
+      <div class="btn-row">
+        <button type="button" class="btn" id="btnTmtA" onclick="runTmtPart('A', ${!FAST_MODE})">${FAST_MODE ? "A형 시작 (25노드)" : "A형 연습 시작 (6개)"}</button>
+      </div>
+    </div>
+  `;
+}
+
+function runTmtPart(part, isPractice) {
+  clearStageHooks();
+  const runId = session.activeRunId;
+  const isA = part === "A";
+  if (isA && !isPractice) tmtState = { aSec: 0, aErr: 0, bSec: 0, bErr: 0 };
+  const nodes = isPractice
+    ? (isA ? TMT_A_PRACTICE : TMT_B_PRACTICE)
+    : (isA ? TMT_A_NODES_25 : TMT_B_NODES_25);
+  let step = 0;
+  let errors = 0;
+  let startTime = 0;
+  const clickedPts = [];
+
+  const pill = document.getElementById("phasePill");
+  pill.textContent = isPractice ? (isA ? "A형 연습" : "B형 연습") : (isA ? "A형 본검사 (25)" : "B형 본검사 (25)");
+  pill.className = "phase-pill" + (isPractice ? " practice" : "");
+  document.getElementById("stageSub").textContent = isA
+    ? `1부터 ${nodes.length}까지 순서대로 눌러 주세요`
+    : "1 → 가 → 2 → 나 → 3 → 다 순서대로 숫자와 한글을 번갈아 눌러 주세요";
+
+  document.getElementById("stageBody").innerHTML = `
+    <div class="tmt-info">
+      <span id="tmtNext">다음 목표: ${nodes[0].l}</span>
+      <span id="tmtErr">진행: 0 / ${nodes.length} · 오류: 0회</span>
+    </div>
+    <div class="tmt-board-wrap">
+      <svg class="tmt-svg" id="tmtSvg" viewBox="0 0 920 640" role="group" aria-label="트레일 메이킹 25노드 보드">
+        <polyline id="tmtPath" fill="none" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" points=""></polyline>
+        ${nodes.map((nd, i) => `
+          <g class="tmt-node ${i === 0 ? "hint" : ""}" data-idx="${i}" tabindex="0" role="button" aria-label="노드 ${nd.l}">
+            <circle cx="${nd.x}" cy="${nd.y}" r="26"></circle>
+            <text x="${nd.x}" y="${nd.y}">${nd.l}</text>
+          </g>
+        `).join("")}
+      </svg>
+    </div>
+  `;
+
+  requestAnimationFrame(() => { startTime = performance.now(); });
+
+  const poly = document.getElementById("tmtPath");
+  document.querySelectorAll("#tmtSvg .tmt-node").forEach(g => {
+    g.onclick = () => {
+      if (runId !== session.activeRunId) return;
+      const idx = Number(g.dataset.idx);
+      if (idx < step) return;
+      if (idx === step) {
+        g.classList.remove("hint", "err");
+        g.classList.add("done");
+        clickedPts.push(`${nodes[idx].x},${nodes[idx].y}`);
+        poly.setAttribute("points", clickedPts.join(" "));
+        step += 1;
+        if (step >= nodes.length) {
+          if (isPractice) {
+            document.getElementById("stageBody").innerHTML = `
+              <div class="intro-box">
+                <h3>${isA ? "A형" : "B형"} 연습 완료</h3>
+                <p class="lead">이제 국제표준 25노드 ${isA ? "A형 본검사(1→25)" : "B형 본검사(1→가→2→나…→13)"}를 시작합니다. 최대한 빠르고 정확하게 이어 주세요.</p>
+                <div class="btn-row">
+                  <button type="button" class="btn" id="btnTmtReal${part}" onclick="runTmtPart('${part}', false)">${part}형 본검사 시작 (25노드)</button>
+                </div>
+              </div>
+            `;
+            return;
+          }
+          const sec = Math.max(0.1, round1((performance.now() - startTime) / 1000));
+          if (isA) {
+            tmtState.aSec = sec;
+            tmtState.aErr = errors;
+            document.getElementById("stageBody").innerHTML = `
+              <div class="intro-box">
+                <h3>A형 본검사 완료 (${sec.toFixed(1)}초 · 오류 ${errors}회)</h3>
+                <p class="lead">이제 <strong>B형</strong>을 진행합니다. <strong>1 → 가 → 2 → 나 → 3 → 다 … → 타 → 13</strong> 순서로 숫자와 한글을 번갈아 눌러 주세요.</p>
+                <div class="btn-row">
+                  <button type="button" class="btn" id="btnTmtB" onclick="runTmtPart('B', ${!FAST_MODE})">${FAST_MODE ? "B형 시작 (25노드)" : "B형 연습 시작 (6개)"}</button>
+                </div>
+              </div>
+            `;
+          } else {
+            tmtState.bSec = sec;
+            tmtState.bErr = errors;
+            const ba = round1(tmtState.bSec - tmtState.aSec);
+            const rat = tmtState.aSec > 0.1 ? round2(tmtState.bSec / tmtState.aSec) : 0;
+            completeCurrentTest("tmt", {
+              as: tmtState.aSec,
+              bs: tmtState.bSec,
+              ba,
+              rt: rat,
+              ae: tmtState.aErr,
+              be: tmtState.bErr,
+              nn: 25
+            });
+          }
+        } else {
+          document.getElementById("tmtNext").textContent = `다음 목표: ${nodes[step].l}`;
+          document.getElementById("tmtErr").textContent = `진행: ${step} / ${nodes.length} · 오류: ${errors}회`;
+        }
+      } else {
+        errors += 1;
+        document.getElementById("tmtErr").textContent = `진행: ${step} / ${nodes.length} · 오류: ${errors}회`;
+        g.classList.add("err");
+        setTimer(() => g.classList.remove("err"), 320);
+      }
+    };
+  });
+}
+
+// ============================================================================
+// Completion, Canonical EEGCOG1 Encoder & International Norm Summary Rendering
+// ============================================================================
+function buildCompactPayload() {
+  const nameVal = document.getElementById("cName").value.trim().slice(0, 32);
+  const ageRaw = document.getElementById("cAge").value.trim();
+  const ageNum = ageRaw === "" ? null : round1(Number(ageRaw));
+  const now = new Date();
+  const pad2 = n => String(n).padStart(2, "0");
+  const ts = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+  const obj = {
+    v: 1,
+    n: nameVal,
+    a: (ageNum !== null && !isNaN(ageNum) && ageNum >= 1 && ageNum <= 120) ? ageNum : null,
+    dev: session.device,
+    ts
+  };
+  if (session.results.stroop) obj.st = session.results.stroop;
+  if (session.results.cpt) obj.cp = session.results.cpt;
+  if (session.results.corsi) obj.co = session.results.corsi;
+  if (session.results.tmt) obj.tm = session.results.tmt;
+  return obj;
+}
+
+function buildCogCode() {
+  const compact = buildCompactPayload();
+  const b64 = utf8ToBase64Url(JSON.stringify(compact));
+  const crc = crc32Ascii(b64);
+  return "EEGCOG1:" + b64 + "." + crc;
+}
+
+function tierBadgeHtml(tier) {
+  const cls = tier === "안정" ? "tier-ok" : (tier === "경계" ? "tier-warn" : "tier-alert");
+  return `<span class="tier-badge ${cls}">${tier}</span>`;
+}
+function fmtSigned(z) { return (z >= 0 ? "+" : "") + z.toFixed(2); }
+
+function finishBattery() {
+  clearStageHooks();
+  setTopProgress(100, "검사 완료");
+  showScreen("scrDone");
+
+  const code = buildCogCode();
+  document.getElementById("cogCodeOutput").value = code;
+
+  const tbody = document.getElementById("summaryTbody");
+  tbody.innerHTML = "";
+  const ageIn = Number(document.getElementById("cAge").value);
+  const ageV = (!isNaN(ageIn) && ageIn >= 4) ? ageIn : 30;
+  const isChild = ageV < 12;
+  const isYouth = ageV < 18;
+
+  if (session.results.stroop) {
+    const s = session.results.stroop;
+    const refM = isChild ? 140 : (ageV >= 60 ? 125 : 100);
+    const refSd = (isChild || ageV >= 60) ? 60 : 50;
+    const zInt = round2((refM - s.int) / refSd);
+    const pInt = zToPct(zInt);
+    const tier = (zInt >= -0.8 && s.ia >= 90) ? "안정" : ((zInt >= -1.5 && s.ia >= 80) ? "경계" : "주의");
+    tbody.innerHTML += `<tr>
+      <td><strong>스트룹 (억제·선택주의)</strong></td>
+      <td>일치 ${s.crt}ms · 불일치 ${s.irt}ms · 간섭 ${s.int >= 0 ? "+" : ""}${s.int}ms · 정확도 ${s.ia}%</td>
+      <td>간섭 참고 Z=${fmtSigned(zInt)} (백분위 ${Math.round(pInt)}%)<div class="norm-ref-sub">MacLeod (1991) · Scarpina (2017)</div></td>
+      <td>${tierBadgeHtml(tier)}</td>
+    </tr>`;
+  }
+  if (session.results.cpt) {
+    const c = session.results.cpt;
+    const refM = isChild ? 2.1 : 3.0, refSd = isChild ? 0.75 : 0.70;
+    const zDp = round2((c.dp - refM) / refSd);
+    const pDp = zToPct(zDp);
+    const tier = (c.dp >= (isChild ? 1.8 : 2.5) && c.om <= 5 && c.cm <= 20 && c.cv <= 25)
+      ? "안정" : ((c.dp >= (isChild ? 1.2 : 1.5) && c.om < 12 && c.cm < 35) ? "경계" : "주의");
+    tbody.innerHTML += `<tr>
+      <td><strong>CPT (지속주의·충동성)</strong></td>
+      <td>평균 ${c.rt}ms (SD ${c.sd}) · 누락 ${c.om}% · 충동 ${c.cm}% · d' ${c.dp}</td>
+      <td>d'=${c.dp} (참고 Z=${fmtSigned(zDp)} · 백분위 ${Math.round(pDp)}%)<div class="norm-ref-sub">Hautus (1995) · Piper et al. (2016)</div></td>
+      <td>${tierBadgeHtml(tier)}</td>
+    </tr>`;
+  }
+  if (session.results.corsi) {
+    const k = session.results.corsi;
+    const row = !isYouth ? MONACO_2013_CORSI_FWD.find(r => ageV >= r[0] && ageV <= r[1]) : null;
+    let normHtml = "", tier = "안정";
+    if (row) {
+      const zF = round2((k.fs - row[2]) / row[3]);
+      const pF = zToPct(zF);
+      tier = (zF >= -1.0 && k.bs >= 4) ? "안정" : (zF >= -1.5 ? "경계" : "주의");
+      normHtml = `정방향 Z=${fmtSigned(zF)} (백분위 ${Math.round(pF)}%)<div class="norm-ref-sub">Monaco et al. (2013) ${row[4]} · Kessels (2000)</div>`;
+    } else {
+      const minF = isChild ? 4 : 5, minB = isChild ? 3 : 4;
+      tier = (k.fs >= minF && k.bs >= minB) ? "안정" : (k.fs >= minF - 1 ? "경계" : "주의");
+      normHtml = `발달 참고 기준 (정 ${minF}+ / 역 ${minB}+)<div class="norm-ref-sub">Farrell Pagulayan et al. (2006)</div>`;
+    }
+    tbody.innerHTML += `<tr>
+      <td><strong>코르시 블록 (시공간 기억)</strong></td>
+      <td>정방향 ${k.fs}칸 (총 ${k.ft}점) · 역방향 ${k.bs}칸 (총 ${k.bt}점)</td>
+      <td>${normHtml}</td>
+      <td>${tierBadgeHtml(tier)}</td>
+    </tr>`;
+  }
+  if (session.results.tmt) {
+    const t = session.results.tmt;
+    const row = (!isYouth && t.nn >= 25) ? TOMBAUGH_2004_TMT25.find(r => ageV >= r[0] && ageV <= r[1]) : null;
+    let normHtml = "", tier = "안정";
+    if (row && t.as > 0.1 && t.bs > 0.1) {
+      const zA = round2((row[2] - t.as) / row[3]);
+      const zB = round2((row[4] - t.bs) / row[5]);
+      const pA = zToPct(zA), pB = zToPct(zB);
+      const zMin = Math.min(zA, zB);
+      tier = (zMin >= -1.0 && t.rt <= 2.5 && t.be <= 1) ? "안정" : ((zMin >= -1.5 && t.rt <= 3.0) ? "경계" : "주의");
+      normHtml = `A Z=${fmtSigned(zA)}(${Math.round(pA)}%) · B Z=${fmtSigned(zB)}(${Math.round(pB)}%)<div class="norm-ref-sub">Tombaugh (2004) ${row[6]} · Arbuthnott (2000)</div>`;
+    } else {
+      tier = (t.rt <= 2.3 && t.ba <= 35 && t.be <= 1) ? "안정" : ((t.rt <= 3.0 && t.ba <= 55) ? "경계" : "주의");
+      normHtml = `전환비율 B/A=${t.rt}배 (기준 ≤3.0)<div class="norm-ref-sub">Arbuthnott &amp; Frank (2000)</div>`;
+    }
+    tbody.innerHTML += `<tr>
+      <td><strong>트레일 메이킹 A/B (25노드)</strong></td>
+      <td>A형 ${t.as}초 · B형 ${t.bs}초 · 전환(B-A) ${t.ba >= 0 ? "+" : ""}${t.ba}초 · ${t.rt}배</td>
+      <td>${normHtml}</td>
+      <td>${tierBadgeHtml(tier)}</td>
+    </tr>`;
+  }
+}
+
+async function copyCogCode() {
+  const val = document.getElementById("cogCodeOutput").value;
+  try {
+    await navigator.clipboard.writeText(val);
+    showToast("인지검사 완료 코드를 복사했습니다.");
+  } catch (_) {
+    const ta = document.getElementById("cogCodeOutput");
+    ta.select();
+    document.execCommand("copy");
+    showToast("인지검사 완료 코드를 복사했습니다.");
+  }
+}
+
+function downloadCogJson() {
+  const payload = Object.assign(buildCompactPayload(), { source_code: buildCogCode() });
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  const safeName = (payload.n || "client").replace(/[^a-zA-Z0-9가-힣_-]/g, "_");
+  a.download = `qeeg_cog_battery_${safeName}.json`;
+  a.click();
+  showToast("JSON 파일을 저장했습니다.");
+}
+
+(() => {
+  const dev = detectDeviceType();
+  session.device = dev;
+  document.getElementById("deviceChip").textContent = dev === "mobile" ? "모바일·태블릿 터치" : "PC 키보드/마우스";
+  const qName = PARAMS.get("client") || PARAMS.get("name");
+  if (qName) document.getElementById("cName").value = qName;
+  const qAge = PARAMS.get("age");
+  if (qAge) document.getElementById("cAge").value = qAge;
+  syncTestChecks();
+})();
+</script>
+</body>
+</html>
