@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>뇌파 검사 전 사전 문진표</title>
+<style>
+  :root {
+    --bg: #F7F7F4;
+    --surface: #FFFFFF;
+    --surface-tint: #F1F5F4;
+    --ink: #142228;
+    --muted: #4B5B63;
+    --subtle: #64747B;
+    --accent: #0F766E;
+    --accent-hover: #0D645D;
+    --accent-soft: #F0FDFA;
+    --accent-bd: #99F6E4;
+    --line: #DFE5E3;
+    --line-strong: #C2CDC9;
+    --warn: #B45309;
+    --warn-bg: #FFFBEB;
+    --warn-bd: #FDE68A;
+    --danger: #B91C1C;
+    --danger-bg: #FEF2F2;
+    --danger-bd: #FECACA;
+    --radius: 8px;
+    --radius-sm: 6px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  ::selection { background: #CCFBF1; color: #142228; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .top-progress-track { height: 3px; background: var(--surface-tint); width: 100%; }
+  .top-progress-bar {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 180ms ease-out;
+  }
+  .top-bar-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .top-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .top-brand svg { color: var(--accent); flex: 0 0 auto; }
+  .top-meta {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 24px 16px 88px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 22px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: 22px;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  h2 {
+    font-size: 17px;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: var(--ink);
+  }
+  h3 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin: 0 0 10px;
+  }
+  p.lead {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0;
+    max-width: 68ch;
+  }
+
+  .subsection {
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .sub-hint {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: -4px 0 12px;
+  }
+
+  .notice-strip {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px 13px;
+    margin-top: 14px;
+    border: 1px solid var(--accent-bd);
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    font-size: 13px;
+    color: #115E59;
+    line-height: 1.5;
+  }
+  .notice-strip.warn {
+    border-color: var(--warn-bd);
+    background: var(--warn-bg);
+    color: #78350F;
+  }
+  .notice-strip.neutral {
+    border-color: var(--line-strong);
+    background: var(--surface-tint);
+    color: var(--muted);
+  }
+  .notice-strip svg { flex: 0 0 auto; margin-top: 2px; }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .mode-btn {
+    text-align: left;
+    padding: 14px 15px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--ink);
+    font-family: inherit;
+    transition: border-color 150ms ease-out, background 150ms ease-out;
+  }
+  .mode-btn:hover { border-color: var(--line-strong); background: var(--surface); }
+  .mode-btn.active {
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+  }
+  .mode-title { font-size: 14px; font-weight: 700; margin-bottom: 3px; color: var(--ink); }
+  .mode-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 14px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field > label, .field-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field input[type="date"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 11px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    transition: border-color 150ms ease-out;
+  }
+  .field input:hover, .field select:hover { border-color: #93A6A0; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+  .age-hint {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .seg-group {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 6px;
+  }
+  .seg-btn {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+  }
+  .seg-btn:hover { background: var(--surface-tint); }
+  .seg-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  .slider-block {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .slider-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .slider-val-wrap { display: flex; align-items: center; gap: 6px; }
+  .val-pill {
+    display: inline-block;
+    min-width: 54px;
+    text-align: center;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+  }
+  .val-pill.set {
+    background: var(--accent-soft);
+    border-color: var(--accent-bd);
+    color: var(--accent);
+  }
+  .link-reset {
+    background: none;
+    border: none;
+    padding: 2px 4px;
+    font-size: 11.5px;
+    font-family: inherit;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .link-reset:hover { color: var(--ink); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 22px;
+    margin: 0;
+  }
+  .slider-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--subtle);
+  }
+
+  .chk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .chk-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 7px 11px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 150ms ease-out, background 150ms ease-out;
+  }
+  .chk-row:hover { border-color: var(--line-strong); background: var(--surface); }
+  .chk-row.checked {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #115E59;
+    font-weight: 600;
+  }
+  .chk-row.warn-checked {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+    color: var(--danger);
+    font-weight: 600;
+  }
+  .chk-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    margin: 0;
+    flex: 0 0 auto;
+  }
+  .chk-row.warn-checked input[type="checkbox"] { accent-color: var(--danger); }
+
+  .dx-expand {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line-strong);
+  }
+  .dx-expand[hidden] { display: none; }
+
+  .consent-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 13px;
+    background: var(--surface-tint);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .consent-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin: 2px 0 0;
+    accent-color: var(--accent);
+    flex: 0 0 auto;
+  }
+  .consent-sub {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .q-toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .filter-toggle {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .filter-btn {
+    border: none;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    padding: 6px 11px;
+    cursor: pointer;
+    transition: background 150ms ease-out, color 150ms ease-out;
+  }
+  .filter-btn + .filter-btn { border-left: 1px solid var(--line-strong); }
+  .filter-btn.active { background: var(--accent); color: #FFFFFF; }
+
+  .tab-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tab-pill {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+  }
+  .tab-pill:hover { border-color: var(--line-strong); color: var(--ink); }
+  .tab-pill.active {
+    background: var(--ink);
+    color: #FFFFFF;
+    border-color: var(--ink);
+  }
+
+  .q-item { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .q-item:last-child { border-bottom: none; }
+  .q-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .q-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--subtle);
+    flex: 0 0 auto;
+  }
+  .q-text { font-size: 14.5px; font-weight: 500; color: var(--ink); }
+  .scale-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .scale-btn {
+    min-height: 40px;
+    padding: 8px 5px;
+    font-size: 12.5px;
+    font-family: inherit;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+    text-align: center;
+    transition: background 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+  }
+  .scale-btn:hover { background: var(--surface-tint); }
+  .scale-btn.sel {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .empty-state {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+    background: var(--bg);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .btn {
+    min-height: 42px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--accent);
+    cursor: pointer;
+    background: var(--accent);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+    transition: background 150ms ease-out, border-color 150ms ease-out;
+  }
+  .btn:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+  .btn.secondary:hover:not(:disabled) { background: var(--surface-tint); border-color: #93A6A0; }
+  .btn.ghost { background: var(--bg); color: var(--muted); border-color: var(--line); }
+  .btn.ghost:hover:not(:disabled) { color: var(--ink); border-color: var(--line-strong); }
+
+  .code-box {
+    width: 100%;
+    padding: 12px;
+    font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    word-break: break-all;
+    margin-top: 10px;
+    resize: vertical;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    background: var(--ink);
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 600px) {
+    .panel { padding: 18px 15px; }
+    .mode-grid,
+    .form-grid,
+    .chk-grid { grid-template-columns: 1fr; }
+    .scale-row { grid-template-columns: repeat(2, 1fr); }
+    .scale-btn { min-height: 44px; font-size: 13px; }
+    .seg-group { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); }
+    .seg-group.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .top-bar-inner { padding: 11px 14px; }
+  }
+</style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-progress-track">
+      <div class="top-progress-bar" id="progressBar"></div>
+    </div>
+    <div class="top-bar-inner">
+      <div class="top-brand">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/>
+          <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/>
+        </svg>
+        <span>뇌파 검사 전 사전 문진표</span>
+      </div>
+      <div class="top-meta" id="progressText">응답 0 / 141 (0%)</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel" aria-labelledby="intakeHeading">
+      <h1 id="intakeHeading">검사 전 기본 정보와 사전 문진</h1>
+      <p class="lead">편안한 마음으로 최근 상태를 골라 주세요. 작성을 마치면 맨 아래에 완료 코드가 만들어지며, 그대로 복사해 검사 담당자에게 전달하시면 됩니다.</p>
+
+      <div id="youthBanner" class="notice-strip warn" style="display:none;" role="note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span>만 18세 미만이거나 보호자 관찰보고를 고르셨습니다. 아래 증상 문항은 보호자가 평소 지켜본 모습을 기준으로 응답해 주세요.</span>
+      </div>
+
+      <div class="mode-grid" role="radiogroup" aria-label="문진 분량 선택">
+        <button type="button" class="mode-btn active" id="modeBtn2" onclick="setMode(2)">
+          <div class="mode-title">정밀 문진 141문항 (권장)</div>
+          <div class="mode-desc">내과 교란부터 집중·정서·수면·발달·자립까지 고르게 확인합니다 (약 8분)</div>
+        </button>
+        <button type="button" class="mode-btn" id="modeBtn1" onclick="setMode(1)">
+          <div class="mode-title">핵심 문진 29문항 (간편)</div>
+          <div class="mode-desc">꼭 필요한 교란 요인과 핵심 증상만 빠르게 살펴봅니다 (약 3분)</div>
+        </button>
+      </div>
+
+      <div class="subsection">
+        <h3>기본 정보</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label for="fName">성명</label>
+            <input type="text" id="fName" placeholder="예: 홍길동" maxlength="30" oninput="saveState()" />
+          </div>
+          <div class="field">
+            <label for="fBirthDate">
+              <span>생년월일</span>
+              <span class="age-hint" id="exactAgeHint"></span>
+            </label>
+            <input type="date" id="fBirthDate" min="1900-01-01" max="2099-12-31" oninput="onBirthDateChange()" />
+          </div>
+          <div class="field">
+            <label for="fAge">만 나이 (생년월일 미입력 시 직접 기재)</label>
+            <input type="number" id="fAge" min="3" max="110" placeholder="예: 29" oninput="saveState(); renderQuestions();" />
+          </div>
+          <div class="field">
+            <label for="fEduLevel">최종 학력</label>
+            <select id="fEduLevel" onchange="saveState()">
+              <option value="0">선택 안 함</option>
+              <option value="1">초등 이하·아동</option>
+              <option value="2">중졸</option>
+              <option value="3">고졸</option>
+              <option value="4">전문대·대졸</option>
+              <option value="5">대학원 이상</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fGender">성별</label>
+            <select id="fGender" onchange="saveState()">
+              <option value="U">선택 안 함</option>
+              <option value="M">남성</option>
+              <option value="F">여성</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fHand">주로 쓰는 손</label>
+            <select id="fHand" onchange="saveState()">
+              <option value="R">오른손잡이</option>
+              <option value="L">왼손잡이</option>
+              <option value="A">양손잡이</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3>오늘 측정 컨디션</h3>
+        <div class="form-grid">
+          <div class="field">
+            <span class="field-label">측정 시각</span>
+            <div class="seg-group cols-3" id="timeSlotGroup" role="group" aria-label="측정 시각">
+              <button type="button" class="seg-btn" data-val="1" onclick="toggleTimeSlot(1)">오전</button>
+              <button type="button" class="seg-btn" data-val="2" onclick="toggleTimeSlot(2)">오후</button>
+              <button type="button" class="seg-btn" data-val="3" onclick="toggleTimeSlot(3)">저녁·야간</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fSleep">전날 수면 시간 (시간)</label>
+            <input type="number" id="fSleep" min="0" max="20" step="0.5" placeholder="예: 6.5" oninput="saveState()" />
+          </div>
+          <div class="field">
+            <label for="fRespondentMode">응답 주체</label>
+            <select id="fRespondentMode" onchange="saveState(); renderQuestions();">
+              <option value="0">본인 자가보고</option>
+              <option value="1">보호자 관찰보고</option>
+              <option value="2">본인+보호자 공동 응답</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fSensoryUncorr">시력·청력 교정 상태</label>
+            <select id="fSensoryUncorr" onchange="saveState()">
+              <option value="0">정상 또는 교정 완료</option>
+              <option value="1">시력 미교정</option>
+              <option value="2">청력 미교정</option>
+              <option value="3">시력·청력 모두 미교정</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fCaffeineElapsed">당일 카페인 섭취 후 경과</label>
+            <select id="fCaffeineElapsed" onchange="saveState()">
+              <option value="0">마시지 않음</option>
+              <option value="1">2시간 이내</option>
+              <option value="2">2~6시간</option>
+              <option value="3">6~12시간</option>
+              <option value="4">12시간 초과</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fMedElapsed">당일 처방약 복용 후 경과</label>
+            <select id="fMedElapsed" onchange="saveState()">
+              <option value="0">당일 미복용</option>
+              <option value="1">1시간 이내</option>
+              <option value="2">1~3시간(피크)</option>
+              <option value="3">3~6시간</option>
+              <option value="4">6~12시간</option>
+              <option value="5">12~24시간</option>
+              <option value="255">잘 모름</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3>생활 습관과 현재 컨디션</h3>
+        <p class="sub-hint">증상이 거의 없는 분도 뇌파 차이를 잘 이해할 수 있도록 돕는 선택 항목입니다.</p>
+        <div class="field" style="margin-bottom:12px;">
+          <span class="field-label">주간 유산소 운동 횟수 (걷기·달리기·수영·자전거 등 30분 이상)</span>
+          <div class="seg-group" id="exerciseGroup" role="group" aria-label="주간 유산소 운동 횟수">
+            <button type="button" class="seg-btn" data-val="0" onclick="setExerciseFreq(0)">주 0회</button>
+            <button type="button" class="seg-btn" data-val="1" onclick="setExerciseFreq(1)">주 1~2회</button>
+            <button type="button" class="seg-btn" data-val="2" onclick="setExerciseFreq(2)">주 3~4회</button>
+            <button type="button" class="seg-btn" data-val="3" onclick="setExerciseFreq(3)">주 5회 이상</button>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="slider-block">
+            <div class="slider-top">
+              <label for="fStress7d">최근 1주 체감 스트레스</label>
+              <div class="slider-val-wrap">
+                <span class="val-pill" id="stressPill">미기재</span>
+                <button type="button" class="link-reset" onclick="clearSlider('stress_7d')">지우기</button>
+              </div>
+            </div>
+            <input type="range" id="fStress7d" min="0" max="10" step="1" value="5" oninput="setSlider('stress_7d', this.value)" />
+            <div class="slider-scale"><span>0 매우 편안</span><span>5 보통</span><span>10 매우 심함</span></div>
+          </div>
+          <div class="slider-block">
+            <div class="slider-top">
+              <label for="fTodayCond">오늘 몸 컨디션</label>
+              <div class="slider-val-wrap">
+                <span class="val-pill" id="condPill">미기재</span>
+                <button type="button" class="link-reset" onclick="clearSlider('today_condition')">지우기</button>
+              </div>
+            </div>
+            <input type="range" id="fTodayCond" min="0" max="10" step="1" value="5" oninput="setSlider('today_condition', this.value)" />
+            <div class="slider-scale"><span>0 매우 지침</span><span>5 보통</span><span>10 매우 좋음</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3>병원 공식 진단력</h3>
+        <p class="sub-hint">약을 복용하지 않더라도 전문의에게 공식 진단받은 이력이 있다면 함께 표시해 주세요.</p>
+        <div class="seg-group" id="dxModeGroup" role="group" aria-label="병원 공식 진단 여부" style="max-width:420px;">
+          <button type="button" class="seg-btn active" id="dxBtnNone" onclick="setFormalDxMode(false)">공식 진단 없음</button>
+          <button type="button" class="seg-btn" id="dxBtnYes" onclick="setFormalDxMode(true)">병원 공식 진단 있음</button>
+        </div>
+        <div class="dx-expand" id="formalDxExpand" hidden>
+          <div class="chk-grid" id="formalDxGrid"></div>
+          <div class="field" style="margin-top:10px;">
+            <label for="fFormalDxText">기타 진단명 메모 (선택)</label>
+            <input type="text" id="fFormalDxText" placeholder="예: 경도 수면무호흡, 사회불안 등" maxlength="40" oninput="saveState()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3>중증 신경계 병력</h3>
+        <p class="sub-hint">뇌파 기준선 해석이 달라질 수 있는 병력만 한 줄로 확인합니다.</p>
+        <div class="chk-inline" id="severeNeuroRow"></div>
+      </div>
+
+      <div class="subsection">
+        <h3>복용 중인 약물 및 메모</h3>
+        <div class="field" style="margin-bottom:12px;">
+          <span class="field-label">현재 복용 중인 약물 계열 (복수 선택 가능)</span>
+          <div class="chk-grid" id="medFlagsGrid"></div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="fMedText">복용 중인 약물명 (선택)</label>
+            <input type="text" id="fMedText" placeholder="예: 콘서타 18mg, 에스시탈로프람 등" maxlength="60" oninput="saveState()" />
+          </div>
+          <div class="field">
+            <label for="fNote">검사 담당자에게 전할 메모 (선택)</label>
+            <input type="text" id="fNote" placeholder="예: 최근 3개월 집중력 저하와 입면 지연" maxlength="60" oninput="saveState()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <label class="consent-row">
+          <input type="checkbox" id="fDbConsent" onchange="saveState()" />
+          <span>
+            <strong>비식별 통계·정량 DB 활용 동의 (선택)</strong>
+            <span class="consent-sub">이름·연락처 등 개인 식별 정보를 제외한 뇌파 수치와 설문 통계만 연구·기준선 개선에 활용하는 데 동의합니다. 체크하지 않아도 문진 코드 생성에는 영향이 없습니다.</span>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="questionsHeading">
+      <div class="q-toolbar">
+        <div>
+          <h2 id="questionsHeading">영역별 증상 문항</h2>
+          <p class="lead">각 문항에서 평소 가장 가까운 단계를 눌러 주세요.</p>
+        </div>
+        <div class="filter-toggle" role="group" aria-label="문항 필터">
+          <button type="button" class="filter-btn active" id="fltAll" onclick="setOnlyUnanswered(false)">전체 보기</button>
+          <button type="button" class="filter-btn" id="fltMiss" onclick="setOnlyUnanswered(true)">미응답만</button>
+        </div>
+      </div>
+
+      <div class="tab-nav" id="tabNav" role="tablist" aria-label="문진 영역 탭"></div>
+      <div id="questionList"></div>
+
+      <div class="btn-row" style="justify-content:space-between;">
+        <button type="button" class="btn secondary" id="prevTabBtn" onclick="stepTab(-1)">이전 영역</button>
+        <button type="button" class="btn" id="nextTabBtn" onclick="stepTab(1)">다음 영역</button>
+      </div>
+    </section>
+
+    <section class="panel" id="resultCard" aria-labelledby="resultHeading">
+      <h2 id="resultHeading">완료 코드 전달</h2>
+      <p class="lead">아래 코드를 복사해 문자나 카카오톡으로 보내시거나, JSON 파일로 저장해 전달해 주세요.</p>
+      <textarea class="code-box" id="codeOutput" rows="4" readonly aria-label="문진 완료 코드"></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="copyCode()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span>완료 코드 복사</span>
+        </button>
+        <button type="button" class="btn secondary" onclick="downloadJson()">JSON 파일 저장</button>
+        <button type="button" class="btn ghost" onclick="resetAll()">처음부터 다시 작성</button>
+      </div>
+      <div class="notice-strip neutral">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>이 문진은 의학적 진단이나 처방이 아닙니다. 정량 뇌파(qEEG) 분석 결과와 함께 살펴 상담을 돕기 위한 참고 자료입니다.</span>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const ITEMS = [{"id": 0, "tab": 1, "sub": "갑상선교란", "text": "최근 이유 없는 극심한 피로와 함께 추위/더위 민감성 또는 체중·심박 급변이 있었다", "core": false, "deep": "", "confounder": "thyroid", "safety": false, "scale_type": "freq"}, {"id": 1, "tab": 1, "sub": "빈혈철분", "text": "어지럼, 얼굴 창백, 계단 오를 때 숨참 또는 밤에 다리가 불편한 느낌이 잦다", "core": false, "deep": "", "confounder": "anemia", "safety": false, "scale_type": "freq"}, {"id": 2, "tab": 1, "sub": "수면무호흡", "text": "큰 코골이나 수면 중 숨 막힘을 지적받았거나, 아침 기상 시 두통·낮 졸림이 심하다", "core": false, "deep": "", "confounder": "sleep_apnea", "safety": false, "scale_type": "freq"}, {"id": 3, "tab": 1, "sub": "혈당변동", "text": "식사 직후 극심한 졸음이 오거나 공복 시 손떨림·식은땀·예민함이 급격히 나타난다", "core": false, "deep": "", "confounder": "hypoglycemia", "safety": false, "scale_type": "freq"}, {"id": 4, "tab": 1, "sub": "만성통증", "text": "목·어깨·턱관절이 뻣뻣하거나 긴장성 두통·편두통이 주 2회 이상 반복된다", "core": false, "deep": "", "confounder": "chronic_pain", "safety": false, "scale_type": "freq"}, {"id": 5, "tab": 1, "sub": "호르몬변동", "text": "생리주기·산후·갱년기 등 호르몬 변화와 맞물려 기분 기복이나 머리가 멍한 증상이 심해진다", "core": false, "deep": "", "confounder": "hormonal", "safety": false, "scale_type": "freq"}, {"id": 6, "tab": 1, "sub": "급성수면부족", "text": "검사 전 48시간 내 하루 5시간 미만 수면, 밤샘 또는 교대근무 피로가 있었다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 7, "tab": 1, "sub": "카페인각성", "text": "평소 카페인(커피·에너지음료 등)을 하루 3잔 이상 섭취하거나 검사 직전 섭취했다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 8, "tab": 1, "sub": "니코틴알코올", "text": "최근 24시간 내 음주, 니코틴 과다 또는 숙취/금단 상태가 있다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 9, "tab": 1, "sub": "약물복용", "text": "현재 정신건강의학과·신경과 또는 중추신경 영향 약물을 복용 중이거나 최근 4주 내 변경했다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 10, "tab": 1, "sub": "두부외상뇌진탕", "text": "과거 머리를 강하게 부딪힌 두부 외상·뇌진탕(잠시 멍해짐·기억 끊김·의식 소실 포함)을 겪은 적이 있다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "history"}, {"id": 11, "tab": 1, "sub": "아동기주의실행발현", "text": "만 12세(초등학교 시기) 이전부터 부주의·산만함·과제 미루기 또는 가만히 있기 어려운 특성이 뚜렷했다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "history"}, {"id": 12, "tab": 1, "sub": "기립자율신경", "text": "앉았다 일어설 때 눈앞이 캄캄해지거나 심장이 30회/분 이상 빠르게 뛰는 편이다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 13, "tab": 1, "sub": "위장교란", "text": "스트레스나 긴장이 오면 복통, 설사·변비 교차, 소화불량 등 위장 증상이 바로 나타난다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 14, "tab": 1, "sub": "면역염증", "text": "만성 비염·부비동염, 알레르기 또는 원인 모를 전신 묵직함·관절 피로가 잦다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 15, "tab": 1, "sub": "야간화면노출", "text": "취침 직전까지 스마트폰·고자극 영상을 보며 잠자는 시간이 자주 뒤로 밀린다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 16, "tab": 1, "sub": "약물부작용", "text": "처방 약물 복용 시 졸림, 감정 무뎌짐, 초조함, 손떨림 등 부작용을 쉽게 겪는다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 17, "tab": 1, "sub": "신경조절경험", "text": "과거 뉴로피드백, rTMS, tDCS 등 뇌 기능 훈련 또는 집중 치료를 받은 적이 있다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 18, "tab": 2, "sub": "주의유지", "text": "지루하거나 긴 글·업무를 볼 때 금방 집중이 끊기고 딴생각으로 흐른다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 19, "tab": 2, "sub": "세부실수", "text": "충분히 아는 내용인데도 꼼꼼히 살피지 못해 부주의한 실수를 반복한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 20, "tab": 2, "sub": "청취누락", "text": "상대방이 바로 앞에서 이야기할 때도 중간 내용을 놓치거나 멍하게 흘려듣는다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 21, "tab": 2, "sub": "조직계획", "text": "여러 단계가 필요한 일의 순서를 정하고 마감까지 체계적으로 마무리하기 어렵다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 22, "tab": 2, "sub": "일상순서망각", "text": "방금 하려던 행동의 목적을 잊고 다른 방에 가서 왜 왔는지 멍해지는 일이 잦다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 23, "tab": 2, "sub": "과제개시지연", "text": "해야 할 일을 알면서도 시작 버튼이 안 눌러져 마감 직전까지 미룬다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 24, "tab": 2, "sub": "작업기억", "text": "방금 머릿속으로 계산하거나 들은 숫자·지시사항을 몇 초 뒤 까먹는다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 25, "tab": 2, "sub": "인지전환", "text": "예상치 못한 일정 변경이나 계획 수정 시 머리가 굳어 유연하게 전환하지 못한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 26, "tab": 2, "sub": "시간감각", "text": "시간이 얼마나 흘렀는지 가늠이 안 되어 지각하거나 작업 소요 시간을 과소평가한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 27, "tab": 2, "sub": "안절부절", "text": "가만히 앉아 있어야 할 때 몸이 근질거리거나 내적으로 쫓기듯 안절부절못한다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 28, "tab": 2, "sub": "충동발언", "text": "생각을 거치지 않고 말이 먼저 나가거나 다른 사람의 말을 자르고 끼어드는 편이다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 29, "tab": 2, "sub": "충동결정", "text": "장기 결과를 따지기보다 순간의 기분·충동에 따라 결정하거나 소비·행동한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 30, "tab": 2, "sub": "인지이탈SCT", "text": "깨어 있으면서도 머리가 멍하고 공상에 잠겨 반응 속도가 한 박자 느리다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 31, "tab": 2, "sub": "처리속도", "text": "남들보다 자료를 읽고 이해해 답을 내기까지 시간이 두 배 가까이 걸린다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 32, "tab": 2, "sub": "다중작업붕괴", "text": "두 가지 이상 정보를 동시에 처리하려 하면 머리가 하얘지며 모두 놓친다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 33, "tab": 2, "sub": "외부자극산만", "text": "주변의 작은 움직임이나 소음이 들리면 하던 작업 흐름이 완전히 끊긴다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 34, "tab": 2, "sub": "감정조절실행", "text": "짜증이나 좌절이 오면 실행 기능이 마비되어 하던 일을 그만두게 된다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 35, "tab": 2, "sub": "문해독해피로", "text": "글을 읽을 때 문장 줄을 놓치거나 같은 문단을 여러 번 다시 읽어야 이해된다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 36, "tab": 2, "sub": "인지피로", "text": "20~30분 정도 머리를 쓰는 작업을 하면 뇌가 방전된 듯 급격한 피로가 몰려온다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 37, "tab": 2, "sub": "선택마비", "text": "사소한 메뉴나 업무 순서를 정할 때도 결정을 못 내리고 오래 망설인다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 38, "tab": 2, "sub": "완벽주의지연", "text": "완벽히 해내야 한다는 압박감 때문에 아예 시작조차 못 하고 회피한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 39, "tab": 2, "sub": "동기보상저하", "text": "즉각적인 흥미나 마감이 없으면 의욕이 전혀 올라오지 않아 몸이 안 움직인다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 40, "tab": 3, "sub": "우울기분", "text": "최근 2주 이상 가라앉은 기분, 공허감 또는 이유 없는 슬픔이 지속된다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 41, "tab": 3, "sub": "무쾌감", "text": "평소 즐겁던 취미나 활동에서도 재미·기쁨·보람이 거의 느껴지지 않는다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 42, "tab": 3, "sub": "일중아침악화", "text": "오전 시간대 무기력과 우울감이 특히 심하고 오후 늦게 조금 풀리는 편이다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 43, "tab": 3, "sub": "범불안", "text": "특별한 큰일이 없어도 크고 작은 걱정들이 꼬리를 물고 멈추지 않는다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 44, "tab": 3, "sub": "반추사고", "text": "이미 지난 실수나 후회되는 장면을 머릿속에서 수십 번씩 되감기한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 45, "tab": 3, "sub": "공황발작", "text": "갑작스러운 심계항진, 숨 막힘, 어지럼과 함께 죽을 것 같은 극심한 공포를 겪은 적 있다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 46, "tab": 3, "sub": "사회불안", "text": "사람들 앞에서 시선을 받거나 평가받는 상황이 두려워 대인·발표 자리를 회피한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 47, "tab": 3, "sub": "거절민감성RSD", "text": "타인의 사소한 비판, 무표정 또는 거절 신호에도 가슴이 찢어지는 듯한 상처·분노·회피를 느낀다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 48, "tab": 3, "sub": "강박사고행동", "text": "원치 않는 생각(오염·확인·대칭 등)이 반복 침투해 확인·씻기·정리를 멈출 수 없다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 49, "tab": 3, "sub": "트라우마과각성", "text": "과거 충격적 사건이 갑자기 떠오르며 관련 장소·생각을 극도로 피하고 예민해진다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 50, "tab": 3, "sub": "해리이인증", "text": "내 몸이나 주변 세상이 마치 유리막 너머 영화 화면처럼 낯설고 비현실적으로 느껴진다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 51, "tab": 3, "sub": "정서폭발", "text": "사소한 자극에도 분노가 폭발하거나 감정 기복이 급격히 치솟았다가 후회한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 52, "tab": 3, "sub": "수면_입면장애", "text": "잠자리에 누운 뒤 30분~1시간 이상 생각이 멈추지 않아 잠들기 어렵다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 53, "tab": 3, "sub": "수면_유지조기각성", "text": "자다가 밤중에 2회 이상 깨거나 새벽 일찍 깨면 다시 잠들지 못한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 54, "tab": 3, "sub": "수면_비회복", "text": "충분한 시간(7~8시간 이상)을 자고 일어나도 전혀 개운하지 않고 온몸이 무겁다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 55, "tab": 3, "sub": "수면_일주기지연", "text": "밤 1~3시 이후에야 정신이 또렷해지고 아침~오전에는 깨어 있기가 극도로 힘들다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 56, "tab": 3, "sub": "악몽수면행동", "text": "생생한 악몽, 잠꼬대 또는 수면 중 심한 뒤척임으로 수면 질이 무너진다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 57, "tab": 3, "sub": "좌절내성저하", "text": "일이 뜻대로 안 풀리면 눈물이 나거나 감정이 한꺼번에 무너지는 느낌이 든다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 58, "tab": 3, "sub": "자기비난", "text": "잘못된 일이 생기면 과도하게 스스로를 탓하고 무가치하다고 느낀다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 59, "tab": 3, "sub": "만성무기력번아웃", "text": "일이나 인간관계에 정서적으로 완전히 소진되어 아무것도 하고 싶지 않다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 60, "tab": 3, "sub": "예민과부하", "text": "조금만 바쁘거나 시끄러워도 신경이 날카로워져 주변 사람에게 가시 돋친 말이 나간다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 61, "tab": 3, "sub": "감정억압", "text": "슬픔이나 분노가 올라와도 표현하지 못해 속으로 꾹 누르다 신체 증상으로 앓는다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 62, "tab": 3, "sub": "경조증양상", "text": "며칠간 잠을 거의 안 자도 에너지가 넘치고 말이 빨라지며 충동적 계획·지출을 한 적이 있다", "core": false, "deep": "", "confounder": "", "safety": true, "scale_type": "freq"}, {"id": 63, "tab": 3, "sub": "현실검증저하", "text": "남들이 못 듣는 소리·시선을 느끼거나 타인이 나를 해치려 한다는 생각이 든 적이 있다", "core": false, "deep": "", "confounder": "", "safety": true, "scale_type": "freq"}, {"id": 64, "tab": 3, "sub": "자해사고", "text": "최근 스스로를 해치고 싶거나 차라리 사라지고 싶다는 생각이 떠오른 적이 있다", "core": true, "deep": "", "confounder": "", "safety": true, "scale_type": "freq"}, {"id": 65, "tab": 3, "sub": "자살충동안전", "text": "최근 구체적으로 삶을 끝내고 싶다는 충동이나 계획을 세운 적이 있다", "core": false, "deep": "", "confounder": "", "safety": true, "scale_type": "freq"}, {"id": 66, "tab": 3, "sub": "응급연계필요감", "text": "현재 혼자 감당하기 버거워 즉각적인 가족·전문의 또는 위기상담 도움이 필요하다고 느낀다", "core": false, "deep": "", "confounder": "", "safety": true, "scale_type": "freq"}, {"id": 67, "tab": 4, "sub": "표현언어BA44", "text": "생각은 나는데 적절한 단어나 문장이 입 밖으로 매끄럽게 나오지 않고 막힌다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 68, "tab": 4, "sub": "언어유창성", "text": "글을 쓰거나 말할 때 조리 있게 순서를 세워 표현하는 데 유독 큰 에너지가 든다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 69, "tab": 4, "sub": "청각언어이해BA22", "text": "조용한 곳에서도 긴 문장이나 빠른 설명을 들으면 뜻을 바로 이해하기 어렵다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 70, "tab": 4, "sub": "단어인출곤란", "text": "친숙한 사물이나 사람 이름이 혀끝에서 맴돌며 바로 떠오르지 않는다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 71, "tab": 4, "sub": "수리계산BA39", "text": "간단한 암산, 거스름돈 계산, 숫자 자릿수 파악에서 자주 헷갈리거나 실수한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 72, "tab": 4, "sub": "좌우방향혼동", "text": "오른쪽·왼쪽 구분이나 지도·길 방향을 순간적으로 헷갈리는 편이다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 73, "tab": 4, "sub": "맞춤법음운", "text": "글자를 읽을 때 철자가 뒤섞여 보이거나 받아쓰기·오타가 유독 많다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 74, "tab": 4, "sub": "시공간조작BA7", "text": "주차, 거리 가늠, 도형 회전, 물건 배치 등 공간 감각이 서툴고 자주 부딪힌다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 75, "tab": 4, "sub": "시각피로눈부심BA17", "text": "형광등·모니터 빛이 유독 눈부시고 글자가 번지거나 시각적 두통이 쉽게 온다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 76, "tab": 4, "sub": "시각인식안면", "text": "사람 얼굴을 기억해 알아보거나 복잡한 그림 속에서 원하는 물건을 찾는 데 서툴다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 77, "tab": 4, "sub": "이명증상BA41", "text": "조용한 곳에 있을 때 귀나 머릿속에서 삐·윙·매미 소리 같은 이명이 자주 들린다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 78, "tab": 4, "sub": "소음속어음분리", "text": "카페·식당처럼 주변 소음이 있으면 바로 앞사람 말소리를 분리해서 듣지 못한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 79, "tab": 4, "sub": "촉각질감과민BA1", "text": "옷 라벨, 특정 재질, 가벼운 스침이나 머리 감기 같은 촉각 자극이 유독 불쾌하다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 80, "tab": 4, "sub": "후각미각식감과민", "text": "특정 냄새, 음식의 물컹하거나 거친 식감·맛에 유독 예민해 구역질이 나거나 피하게 된다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 81, "tab": 4, "sub": "미세운동협응BA6", "text": "단추 채우기, 글씨 쓰기, 가위질·젓가락질 등 미세 손동작이 서툴고 쉽게 피로하다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 82, "tab": 4, "sub": "운동계획실행", "text": "익숙하지 않은 몸동작(춤, 운동 자세, 기계 조작)을 보고 따라 하는 순서 계획이 어렵다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 83, "tab": 4, "sub": "행동중독보상BA11", "text": "스마트폰·게임·쇼츠·야식 등 즉각 보상 행동을 끊어야지 하면서도 멈추지 못한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 84, "tab": 4, "sub": "사회적단서인식", "text": "대화 중 상대방의 미묘한 표정, 억양, 농담이나 눈치를 파악하는 데 한 박자 둔하다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 85, "tab": 4, "sub": "자기성찰DMN과다", "text": "외부 활동 없이 가만히 있으면 뇌가 쉬지 못하고 잡념·비교·자기검열로 가득 찬다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 86, "tab": 4, "sub": "모호성불내증", "text": "답이 명확하지 않거나 불확실한 상태가 되면 불안이 치솟아 성급히 결론을 내린다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 87, "tab": 4, "sub": "창의연상피로", "text": "새로운 아이디어를 떠올리려 해도 생각이 경직되어 기존 방식만 고수하게 된다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 88, "tab": 5, "sub": "편도체_과놀람", "text": "사소한 소리나 갑작스러운 상황에도 깜짝 놀라고 심장이 쉽게 두근거린다", "core": true, "deep": "amygdala_limbic", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 89, "tab": 5, "sub": "편도체_예기경보", "text": "실제 위험이 없는데도 늘 긴장 상태이며 최악의 상황을 먼저 떠올린다", "core": false, "deep": "amygdala_limbic", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 90, "tab": 5, "sub": "편도체_자율긴장", "text": "긴장할 때 목·가슴·명치가 조이거나 얼굴이 달아오르는 신체 반응이 즉각 온다", "core": false, "deep": "amygdala_limbic", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 91, "tab": 5, "sub": "편도체_소거지연", "text": "불안이나 공포가 올라오면 이성으로 진정시켜도 신체 각성이 한참 가라앉지 않는다", "core": false, "deep": "amygdala_limbic", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 92, "tab": 5, "sub": "해마_단기인출", "text": "방금 들은 말이나 물건 둔 곳을 금방 잊어 반복해서 확인하게 된다", "core": true, "deep": "hippocampus_memory", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 93, "tab": 5, "sub": "해마_브레인포그", "text": "스트레스나 수면 부족 시 머리가 안개 낀 듯 뿌옇고 기억이 잘 떠오르지 않는다", "core": false, "deep": "hippocampus_memory", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 94, "tab": 5, "sub": "해마_맥락혼동", "text": "과거 사건의 날짜 순서, 장소, 전후 맥락을 떠올릴 때 자주 혼동된다", "core": false, "deep": "hippocampus_memory", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 95, "tab": 5, "sub": "해마_신규학습지연", "text": "새로운 길이나 낯선 업무 절차를 머리에 익히는 데 남들보다 훨씬 많은 반복이 필요하다", "core": false, "deep": "hippocampus_memory", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 96, "tab": 5, "sub": "시상_감각필터", "text": "주변 말소리·조명·촉감 같은 배경 감각을 걸러내지 못해 금방 지친다", "core": true, "deep": "thalamus_gating", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 97, "tab": 5, "sub": "시상_각성변동", "text": "각성 수준이 들쭉날쭉해 축 처진 멍함과 지나치게 날 선 예민함을 오간다", "core": false, "deep": "thalamus_gating", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 98, "tab": 5, "sub": "시상_수면각성전환", "text": "잠들 때나 깰 때 의식 전환이 매끄럽지 않고 멍한 꿈결 상태가 오래 남는다", "core": false, "deep": "thalamus_gating", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 99, "tab": 5, "sub": "시상_감각적응실패", "text": "시계 초침, 냉장고 소음, 옷 스침처럼 계속되는 자극에 뇌가 익숙해지지 않고 시간이 갈수록 더 거슬린다", "core": false, "deep": "thalamus_gating", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 100, "tab": 5, "sub": "기저핵_억제브레이크", "text": "불필요한 생각·확인·습관 행동을 멈추려 해도 머릿속 브레이크가 잘 안 걸린다", "core": true, "deep": "basal_ganglia_striatum", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 101, "tab": 5, "sub": "기저핵_시동고착", "text": "새 일로 전환할 때 시동이 안 걸리거나 반대로 한 가지 생각·행동에 고착된다", "core": false, "deep": "basal_ganglia_striatum", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 102, "tab": 5, "sub": "기저핵_운동미세반복", "text": "가만히 있을 때 다리 떨기·손가락 꼼지락·눈 깜빡임/어깨 긴장 습관이 잦다", "core": false, "deep": "basal_ganglia_striatum", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 103, "tab": 5, "sub": "기저핵_순서속도조절", "text": "말이나 행동의 박자와 순서를 상황에 맞게 부드럽게 조절하는 데 어긋남이 잦다", "core": false, "deep": "basal_ganglia_striatum", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 104, "tab": 5, "sub": "기저핵_전조충동틱", "text": "눈 깜빡임, 목 가다듬기, 코 찡긋하기, 어흠 소리처럼 몸 어딘가 답답한 느낌을 해소하려는 반사적 움직임이나 소리가 나온다", "core": false, "deep": "basal_ganglia_striatum", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 105, "tab": 5, "sub": "섬엽_내수용둔감", "text": "몸이 많이 지치거나 열·통증·갈증이 있어도 몸속 불편 신호를 남들보다 늦게 알아차리는 편이다", "core": false, "deep": "insula_interoception", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 106, "tab": 5, "sub": "섬엽_신체화반응", "text": "스트레스나 불안이 오면 마음보다 먼저 어지럼·메스꺼움·숨 가쁨으로 나타난다", "core": false, "deep": "insula_interoception", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 107, "tab": 5, "sub": "섬엽_감정신체구분", "text": "지금 내 감정이 슬픔·분노·피로 중 무엇인지 몸의 느낌으로 구분하기 어렵다", "core": false, "deep": "insula_interoception", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 108, "tab": 5, "sub": "섬엽_피로신호무시", "text": "배고픔이나 한계 피로 신호를 못 느끼고 밀어붙이다 한꺼번에 탈진한다", "core": false, "deep": "insula_interoception", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 109, "tab": 5, "sub": "시상하부_일주기불안정", "text": "취침·기상 리듬이 쉽게 뒤틀리고 시간대별 컨디션 기복이 크다", "core": false, "deep": "hypothalamus_brainstem", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 110, "tab": 5, "sub": "시상하부_자율체온배변", "text": "수족 냉증, 식은땀, 이유 없는 열감이나 장 배변 리듬 불규칙이 잦다", "core": false, "deep": "hypothalamus_brainstem", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 111, "tab": 5, "sub": "시상하부_기상관성", "text": "아침에 눈을 떠도 1~2시간 동안 몸이 납처럼 무겁고 시동이 걸리지 않는다", "core": false, "deep": "hypothalamus_brainstem", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 112, "tab": 5, "sub": "시상하부_자율회복저하", "text": "스트레스나 과로 후 자율신경이 회복되지 않아 두통·심박 상승이 며칠씩 간다", "core": false, "deep": "hypothalamus_brainstem", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 113, "tab": 5, "sub": "소뇌_운동말타이밍", "text": "긴장 시 균형감·손발 협응이나 말의 리듬·억양이 쉽게 흔들린다", "core": false, "deep": "cerebellum_timing", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 114, "tab": 5, "sub": "소뇌_인지정서박자", "text": "생각·감정·주의 전환의 박자가 갑자기 빨라지거나 한 박자씩 늦어지는 느낌이 든다", "core": false, "deep": "cerebellum_timing", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 115, "tab": 6, "sub": "DSM_부주의지속", "text": "학업·업무·일상에서 부주의한 실수나 주의 산만으로 과제를 끝까지 마치는 데 지속적인 어려움이 있다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 116, "tab": 6, "sub": "DSM_과잉충동", "text": "상황에 맞지 않게 안절부절못하거나 차례·질문을 기다리지 못하고 성급히 행동·말하는 경향이 잦다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 117, "tab": 6, "sub": "DSM_사회상호작용", "text": "상대방과의 눈맞춤·감정 교류·대화의 자연스러운 주고받기가 어렵고 사회 상황이 유독 버겁다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 118, "tab": 6, "sub": "DSM_변화저항고집", "text": "익숙한 일과 순서·약속·규칙이 예고 없이 바뀌면 극심한 스트레스나 패닉을 느끼고 한 가지 방식만 고집한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 119, "tab": 6, "sub": "DSM_지속우울무쾌감", "text": "거의 매일 2주 이상 우울감, 흥미·즐거움 상실 또는 심한 의욕 저하로 일상 유지가 힘들다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 120, "tab": 6, "sub": "DSM_과다걱정긴장", "text": "6개월 이상 여러 사건·상황에 대한 통제 불가능한 과도한 걱정과 근육 긴장·피로가 지속된다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 121, "tab": 6, "sub": "DSM_강박침투확인", "text": "불안을 줄이기 위해 확인·세척·정렬·수 세기 같은 반복 생각이나 행동을 멈추기 어렵다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 122, "tab": 6, "sub": "DSM_상동감각추구", "text": "긴장하거나 흥분할 때 손가락·몸을 일정하게 흔들거나 특정 감촉·회전·시각 패턴을 반복해서 추구하며 안정을 얻는다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 123, "tab": 6, "sub": "DSM_읽기철자지연", "text": "이해력에 비해 글자를 소리 내어 읽는 속도가 유독 느리거나 줄을 건너뛰고 맞춤법·철자 오류가 지속된다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 124, "tab": 6, "sub": "영유아공동주의지연", "text": "영유아기(만 3~5세 이전)에 이름을 불러도 잘 돌아보지 않거나, 눈맞춤과 손가락으로 관심 대상을 가리켜 공유하는 행동이 또래보다 늦었다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "history"}, {"id": 125, "tab": 6, "sub": "DSM_충동조절분노", "text": "분노·짜증을 참지 못해 다투거나 규칙을 어기는 외현적 행동이 반복적으로 문제가 된다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 126, "tab": 6, "sub": "DSM_수면장애일상영향", "text": "주 3회 이상·3개월 이상 지속되는 입면·수면 유지 곤란으로 낮 동안 졸림·인지 저하가 나타난다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 127, "tab": 6, "sub": "DSM_기억인지감퇴", "text": "최근 일·약속·단어를 자주 잊거나 익숙한 일처리 속도가 이전보다 눈에 띄게 느려졌다고 느낀다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 128, "tab": 6, "sub": "경련열성발작병력", "text": "과거 경련, 뇌전증 발작, 복합 열성발작 또는 갑작스러운 의식 소실·멍해짐 발작 병력이 있다", "core": true, "deep": "", "confounder": "", "safety": true, "scale_type": "history"}, {"id": 129, "tab": 6, "sub": "DSM_운동둔화떨림", "text": "손발 떨림, 동작 느려짐, 뻣뻣함 또는 걸음걸이 균형 잡기가 예전보다 뚜렷이 불편해졌다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 130, "tab": 6, "sub": "청각시각감각과부하", "text": "일상적인 생활 소음(식당·지하철·씹는 소리)이나 밝은 조명이 남들보다 고통스럽게 느껴져 귀를 막거나 자리를 피한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 131, "tab": 6, "sub": "후각통각감각둔감", "text": "상한 냄새, 더위·추위 또는 부딪힌 통증에 남들보다 반응이 무디거나 감각을 잘 느끼지 못할 때가 있다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 132, "tab": 6, "sub": "DSM_다발성약물반응", "text": "약물·카페인·환경 변화에 유독 민감하게 반응하여 컨디션 기복이 크게 나타난다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 133, "tab": 6, "sub": "DSM_증상지속기간6개월", "text": "[기간 기준] 위에서 표시한 주된 어려움들이 일시적 컨디션 저하가 아니라 최소 6개월 이상 지속되고 있다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 134, "tab": 6, "sub": "DSM_일상기능저하장해", "text": "[기능 장해] 위의 증상들로 인해 학업, 직장 업무 또는 대인관계·가정생활 수행에 실제 지장(손상)이 발생하고 있다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 135, "tab": 6, "sub": "영유아언어운율특이", "text": "유아기(만 3~5세 전후)에 첫 말문이나 문장 발화가 또래보다 늦었거나, 들은 말을 그대로 따라 말하기(반향어)·독특한 억양 특성이 있었다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "history"}, {"id": 136, "tab": 6, "sub": "사회적위장_규칙암기", "text": "대인 모임에서 자연스럽게 보이기 위해 상대의 표정·눈맞춤 타이밍·대화 대본을 머릿속으로 계산하고 외워서 따라 한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 137, "tab": 6, "sub": "사회적위장_본모습억제", "text": "남들에게 특이해 보이지 않으려고 자연스러운 몸짓이나 관심사 표현을 밖에서 온종일 의식적으로 억누르고 연기한다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 138, "tab": 6, "sub": "사회적위장_모임후셧다운", "text": "사람들과 어울리고 집에 돌아오면 뇌 에너지가 완전히 방전되어 말수가 급격히 줄거나 아무것도 못 하는 셧다운(탈진)을 겪는다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 139, "tab": 6, "sub": "적응자립_위생일과관리", "text": "누군가 옆에서 챙겨주거나 알림을 주지 않으면 식사·수면·개인위생·복약 같은 기본 하루 일과를 혼자 규칙적으로 유지하기 어렵다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 140, "tab": 6, "sub": "적응자립_금전시간관리", "text": "연령대에 기대되는 금전 예산 관리, 공과금·기한 챙기기, 약속 시간 맞춰 준비하기에서 주변의 실질적 보조가 자주 필요하다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 141, "tab": 6, "sub": "적응자립_교통행정자립", "text": "낯선 경로의 대중교통 환승, 은행·관공서 서류 처리, 병원 예약 같은 일상 행정·이동 과제를 혼자 처리하기 버겁다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 142, "tab": 6, "sub": "적응자립_돌발위험대처", "text": "일정 취소, 물건 분실, 응급 상황이나 부당한 요구 같은 돌발 문제가 생겼을 때 혼자 안전하게 대처하거나 도움을 요청하기 어렵다", "core": true, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}, {"id": 143, "tab": 6, "sub": "사회화용언어맥락이해", "text": "상대방의 돌려 말하기, 빈정거림, 관용적 비유를 글자 그대로 받아들여 대화 의도를 오해하는 일이 잦다", "core": false, "deep": "", "confounder": "", "safety": false, "scale_type": "freq"}];
+const MED_FLAGS = [
+  [0, "ssri_snri", "항우울제(SSRI/SNRI)"],
+  [1, "stimulant", "각성제/ADHD약(메틸페니데이트 등)"],
+  [2, "benzo", "항불안제/벤조디아제핀"],
+  [3, "antipsychotic", "항정신병/도파민조절제"],
+  [4, "mood_stab", "기분안정제/항경련제"],
+  [5, "sleep_aid", "수면제/수면유도제"],
+  [6, "thyroid_hormone", "갑상선/호르몬제"],
+  [7, "none_med", "복용 중인 약물 없음"],
+  [8, "otc_cold_allergy", "감기·비염·알레르기약(일반약 포함)"]
+];
+const FORMAL_DX_FLAGS = [
+  [0, "none_dx", "공식 진단 없음"],
+  [1, "dx_adhd", "ADHD(주의력결핍·과잉행동)"],
+  [2, "dx_mdd", "우울장애"],
+  [3, "dx_anx_panic", "불안·공황장애"],
+  [4, "dx_ocd", "강박장애"],
+  [5, "dx_bipolar", "양극성장애"],
+  [6, "dx_asd", "자폐스펙트럼(ASD)"],
+  [7, "dx_sleep", "수면장애(불면·무호흡 등)"],
+  [8, "dx_ld_dyslexia", "학습·읽기장애(난독)"],
+  [9, "dx_tic", "틱·뚜렛장애"],
+  [10, "dx_other", "기타 정신건강의학과·신경과 진단"]
+];
+const SEVERE_NEURO_FLAGS = [
+  [0, "neuro_stroke", "뇌졸중·뇌출혈"],
+  [1, "neuro_tumor_surg", "뇌종양·뇌수술"],
+  [2, "neuro_dementia_pd", "치매·경도인지장애·파킨슨"],
+  [3, "neuro_severe_dev", "중증 발달지연·지적장애"],
+  [4, "neuro_other_cns", "기타 중증 신경계 질환"]
+];
+const TAB_TITLES = {
+  1: "기초·내과 교란",
+  2: "집중·실행기능",
+  3: "정서·수면",
+  4: "피질 특화 영역",
+  5: "심부 7대 회로",
+  6: "DSM-5·발달·자립"
+};
+const HIDDEN_ITEM_IDS = new Set([64, 65, 66]);
+const SCALE_LABELS = [
+  { v: 0, t: "없음 (0)" },
+  { v: 1, t: "과거·경미 (1)" },
+  { v: 2, t: "최근·중등도 (2)" },
+  { v: 3, t: "지속·뚜렷함 (3)" }
+];
+const HISTORY_SCALE_LABELS = [
+  { v: 0, t: "해당 없음 (0)" },
+  { v: 1, t: "경미·일시적 (1)" },
+  { v: 2, t: "뚜렷한 병력 (2)" },
+  { v: 3, t: "뚜렷·영향 지속 (3)" }
+];
+const STORAGE_KEY = "qeeg_checklist_v85_v4_state";
+const LEGACY_STORAGE_KEY = "qeeg_checklist_v84_v3_state";
+
+function defaultState() {
+  return {
+    mode: 2,
+    tab: 1,
+    only_unanswered: false,
+    name: "",
+    birth_date: "",
+    age: "",
+    education_level: 0,
+    gender: "U",
+    hand: "R",
+    sleep_hours: "",
+    measure_time_slot: 0,
+    respondent_mode: 0,
+    sensory_uncorrected: 0,
+    caffeine_elapsed: 0,
+    med_elapsed_u8: 0,
+    exercise_freq: 0,
+    stress_7d: null,
+    today_condition: null,
+    has_formal_dx: false,
+    formal_dx_classes: [],
+    formal_dx_text: "",
+    severe_neuro_flags: [],
+    med_classes: [],
+    med_text: "",
+    note_text: "",
+    db_consent: false,
+    scores: {}
+  };
+}
+
+let state = defaultState();
+
+// Standard IEEE CRC32 table (exact parity with Python zlib.crc32)
+const CRC32_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32Ascii(str) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < str.length; i++) {
+    c = CRC32_TABLE[(c ^ (str.charCodeAt(i) & 0xFF)) & 0xFF] ^ (c >>> 8);
+  }
+  return ((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, "0");
+}
+
+function toBase64Url(u8) {
+  let bin = "";
+  for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function encodeLenUtf8(str, maxBytes) {
+  const enc = new TextEncoder();
+  let bytes = enc.encode((str || "").trim());
+  if (bytes.length > maxBytes) {
+    bytes = bytes.slice(0, maxBytes);
+    while (bytes.length > 0 && (bytes[bytes.length - 1] & 0xC0) === 0x80) {
+      bytes = bytes.slice(0, bytes.length - 1);
+    }
+    if (bytes.length > 0 && (bytes[bytes.length - 1] & 0x80) !== 0) {
+      const dec = new TextDecoder("utf-8", { fatal: true });
+      while (bytes.length > 0) {
+        try { dec.decode(bytes); break; } catch (_) { bytes = bytes.slice(0, bytes.length - 1); }
+      }
+    }
+  }
+  const out = new Uint8Array(1 + bytes.length);
+  out[0] = bytes.length & 0xFF;
+  out.set(bytes, 1);
+  return out;
+}
+
+function parseBirthDateYmd(rawBd) {
+  const s = (rawBd || "").trim();
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return [255, 0, 0, ""];
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return [255, 0, 0, ""];
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== mo || dt.getUTCDate() !== d) return [255, 0, 0, ""];
+  return [y - 1900, mo, d, s];
+}
+
+function exactAgeFromBirthDate(rawBd) {
+  const [yOff, mo, d] = parseBirthDateYmd(rawBd);
+  if (yOff === 255) return null;
+  const bdUtc = Date.UTC(1900 + yOff, mo - 1, d);
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const yrs = (todayUtc - bdUtc) / (365.2425 * 86400000);
+  if (yrs < 0 || yrs > 120) return null;
+  return Math.round(yrs * 10) / 10;
+}
+
+function encodeNibble0_10(v) {
+  if (v === null || v === undefined || v === "") return 15;
+  const n = Math.round(Number(v));
+  if (isNaN(n)) return 15;
+  return Math.max(0, Math.min(10, n));
+}
+
+function buildChecklistCode() {
+  const hdr = new Uint8Array(12);
+  hdr[0] = 67; // 'C'
+  hdr[1] = 49; // '1'
+  hdr[2] = 4;  // schema v4 (12B hdr + 10B ext + 54B packed + name/med/note/dxText)
+  hdr[3] = state.mode === 1 ? 1 : 2;
+  const ageVal = state.age === "" ? exactAgeFromBirthDate(state.birth_date) : Number(state.age);
+  const ageNum = (ageVal === null || ageVal === undefined || isNaN(ageVal)) ? 255 : Math.max(0, Math.min(150, Math.floor(Number(ageVal))));
+  hdr[4] = ageNum;
+  hdr[5] = state.gender === "M" ? 1 : (state.gender === "F" ? 2 : 0);
+  hdr[6] = state.hand === "R" ? 1 : (state.hand === "L" ? 2 : (state.hand === "A" ? 3 : 0));
+  const slpNum = state.sleep_hours === "" ? 255 : Math.max(0, Math.min(48, Math.round(Number(state.sleep_hours) * 2)));
+  hdr[7] = isNaN(slpNum) ? 255 : slpNum;
+  hdr[8] = 0;
+
+  let medFlags = 0;
+  for (const mf of MED_FLAGS) {
+    if (state.med_classes.includes(mf[1])) medFlags |= (1 << mf[0]);
+  }
+  hdr[9] = medFlags & 0xFF;
+  hdr[10] = (medFlags >> 8) & 0xFF;
+  hdr[11] = 0;
+
+  const respM = Math.max(0, Math.min(2, Number(state.respondent_mode) || 0));
+  const sensU = Math.max(0, Math.min(3, Number(state.sensory_uncorrected) || 0));
+  const caffE = Math.max(0, Math.min(4, Number(state.caffeine_elapsed) || 0));
+  const extMetaU8 = (respM & 0x03) | ((sensU & 0x03) << 2) | ((caffE & 0x07) << 4);
+  const rawMedE = Number(state.med_elapsed_u8);
+  const medEU8 = [0, 1, 2, 3, 4, 5, 255].includes(rawMedE) ? rawMedE : 255;
+
+  let dxMask = 0;
+  for (const df of FORMAL_DX_FLAGS) {
+    if (state.formal_dx_classes.includes(df[1])) dxMask |= (1 << df[0]);
+  }
+  let neuroMask = 0;
+  for (const nf of SEVERE_NEURO_FLAGS) {
+    if (state.severe_neuro_flags.includes(nf[1])) neuroMask |= (1 << nf[0]);
+  }
+  const edu = Math.max(0, Math.min(5, Number(state.education_level) || 0));
+  const tSlot = Math.max(0, Math.min(3, Number(state.measure_time_slot) || 0));
+  const exFreq = Math.max(0, Math.min(3, Number(state.exercise_freq) || 0));
+  const consentB = state.db_consent ? 1 : 0;
+  const v4b3 = (edu & 0x07) | ((tSlot & 0x03) << 3) | ((exFreq & 0x03) << 5) | (consentB << 7);
+  const stNib = encodeNibble0_10(state.stress_7d);
+  const cdNib = encodeNibble0_10(state.today_condition);
+  const v4b4 = (stNib & 0x0F) | ((cdNib & 0x0F) << 4);
+  const [byOff, bm, bd] = parseBirthDateYmd(state.birth_date);
+
+  const ext = new Uint8Array([
+    extMetaU8, medEU8,
+    dxMask & 0xFF, (dxMask >> 8) & 0xFF,
+    neuroMask & 0x1F,
+    v4b3, v4b4,
+    byOff & 0xFF, bm & 0xFF, bd & 0xFF
+  ]);
+
+  const packed = new Uint8Array(54);
+  for (let i = 0; i < 144; i++) {
+    const rawV = HIDDEN_ITEM_IDS.has(i) ? undefined : state.scores[i];
+    const v = (rawV === undefined || rawV === null || rawV === "") ? 7 : Math.max(0, Math.min(4, Number(rawV)));
+    const bitPos = i * 3;
+    for (let b = 0; b < 3; b++) {
+      const bp = bitPos + b;
+      if ((v >> b) & 1) packed[bp >> 3] |= (1 << (bp & 7));
+    }
+  }
+
+  const bName = encodeLenUtf8(state.name, 32);
+  const bMed = encodeLenUtf8(state.med_text, 64);
+  const bNote = encodeLenUtf8(state.note_text, 64);
+  const bDxText = encodeLenUtf8(state.has_formal_dx ? state.formal_dx_text : "", 48);
+
+  const totalLen = 12 + 10 + 54 + bName.length + bMed.length + bNote.length + bDxText.length;
+  const all = new Uint8Array(totalLen);
+  let off = 0;
+  all.set(hdr, off); off += 12;
+  all.set(ext, off); off += 10;
+  all.set(packed, off); off += 54;
+  all.set(bName, off); off += bName.length;
+  all.set(bMed, off); off += bMed.length;
+  all.set(bNote, off); off += bNote.length;
+  all.set(bDxText, off);
+
+  const b64 = toBase64Url(all);
+  const crc = crc32Ascii(b64);
+  return "EEGCHK1:" + b64 + "." + crc;
+}
+
+function visibleItems() {
+  const base = ITEMS.filter(it => !HIDDEN_ITEM_IDS.has(it.id));
+  return state.mode === 1 ? base.filter(it => it.core) : base;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function setMode(m) {
+  state.mode = m === 1 ? 1 : 2;
+  document.getElementById("modeBtn1").classList.toggle("active", state.mode === 1);
+  document.getElementById("modeBtn2").classList.toggle("active", state.mode === 2);
+  saveState();
+  renderTabNav();
+  renderQuestions();
+  updateProgressAndCode();
+}
+
+function setTab(t) {
+  state.tab = t;
+  saveState();
+  renderQuestions();
+  renderTabNav();
+}
+
+function stepTab(delta) {
+  const next = state.tab + delta;
+  if (next >= 1 && next <= 6) {
+    setTab(next);
+    window.scrollTo({ top: document.getElementById("tabNav").offsetTop - 72, behavior: "smooth" });
+  } else if (next > 6) {
+    document.getElementById("resultCard").scrollIntoView({ behavior: "smooth" });
+  }
+}
+
+function setOnlyUnanswered(flag) {
+  state.only_unanswered = !!flag;
+  document.getElementById("fltAll").classList.toggle("active", !state.only_unanswered);
+  document.getElementById("fltMiss").classList.toggle("active", state.only_unanswered);
+  saveState();
+  renderQuestions();
+}
+
+function setScore(idx, val) {
+  state.scores[idx] = val;
+  saveState();
+  renderTabNav();
+  renderQuestions();
+  updateProgressAndCode();
+}
+
+function onBirthDateChange() {
+  const val = document.getElementById("fBirthDate").value;
+  state.birth_date = val;
+  const ex = exactAgeFromBirthDate(val);
+  if (ex !== null) {
+    state.age = String(Math.floor(ex));
+    document.getElementById("fAge").value = state.age;
+  }
+  renderExactAgeHint();
+  saveState();
+  renderQuestions();
+}
+
+function renderExactAgeHint() {
+  const el = document.getElementById("exactAgeHint");
+  const ex = exactAgeFromBirthDate(state.birth_date);
+  el.textContent = ex !== null ? `만 ${ex.toFixed(1)}세` : "";
+}
+
+function toggleTimeSlot(v) {
+  state.measure_time_slot = state.measure_time_slot === v ? 0 : v;
+  renderSegGroups();
+  saveState();
+}
+
+function setExerciseFreq(v) {
+  state.exercise_freq = v;
+  renderSegGroups();
+  saveState();
+}
+
+function setSlider(field, val) {
+  state[field] = Number(val);
+  renderSliders();
+  saveState();
+}
+
+function clearSlider(field) {
+  state[field] = null;
+  renderSliders();
+  saveState();
+}
+
+function setFormalDxMode(hasDx) {
+  state.has_formal_dx = !!hasDx;
+  if (hasDx) {
+    state.formal_dx_classes = state.formal_dx_classes.filter(k => k !== "none_dx");
+  } else {
+    state.formal_dx_classes = ["none_dx"];
+    state.formal_dx_text = "";
+    document.getElementById("fFormalDxText").value = "";
+  }
+  renderFormalDx();
+  saveState();
+}
+
+function toggleFormalDx(key) {
+  const pos = state.formal_dx_classes.indexOf(key);
+  if (pos >= 0) {
+    state.formal_dx_classes.splice(pos, 1);
+  } else {
+    state.formal_dx_classes = state.formal_dx_classes.filter(k => k !== "none_dx");
+    state.formal_dx_classes.push(key);
+  }
+  state.has_formal_dx = state.formal_dx_classes.some(k => k !== "none_dx");
+  renderFormalDx();
+  saveState();
+}
+
+function toggleSevereNeuro(key) {
+  if (key === "__none__") {
+    state.severe_neuro_flags = [];
+  } else {
+    const pos = state.severe_neuro_flags.indexOf(key);
+    if (pos >= 0) state.severe_neuro_flags.splice(pos, 1);
+    else state.severe_neuro_flags.push(key);
+  }
+  renderSevereNeuro();
+  saveState();
+}
+
+function toggleMed(key) {
+  const pos = state.med_classes.indexOf(key);
+  if (pos >= 0) {
+    state.med_classes.splice(pos, 1);
+  } else {
+    if (key === "none_med") state.med_classes = ["none_med"];
+    else {
+      state.med_classes = state.med_classes.filter(k => k !== "none_med");
+      state.med_classes.push(key);
+    }
+  }
+  renderMedFlags();
+  saveState();
+}
+
+function isYouthCaregiverMode() {
+  if (Number(state.respondent_mode) === 1) return true;
+  const ex = exactAgeFromBirthDate(state.birth_date);
+  if (ex !== null) return ex < 18;
+  if (state.age === "" || state.age === null || state.age === undefined) return false;
+  const n = Number(state.age);
+  return !isNaN(n) && n >= 0 && n < 18;
+}
+
+function formatQuestionText(rawText) {
+  if (!isYouthCaregiverMode()) return rawText;
+  return rawText
+    .replace(/내 몸이나/g, "대상자의 몸이나")
+    .replace(/직장 업무 또는 대인관계/g, "학업 또는 또래·가정생활")
+    .replace(/운전이나 주차/g, "공간 이동이나 배치")
+    .replace(/남들보다/g, "또래보다");
+}
+
+function syncFormToState() {
+  state.name = document.getElementById("fName").value;
+  state.birth_date = document.getElementById("fBirthDate").value;
+  state.age = document.getElementById("fAge").value;
+  state.education_level = Number(document.getElementById("fEduLevel").value) || 0;
+  state.gender = document.getElementById("fGender").value;
+  state.hand = document.getElementById("fHand").value;
+  state.sleep_hours = document.getElementById("fSleep").value;
+  state.respondent_mode = Number(document.getElementById("fRespondentMode").value) || 0;
+  state.sensory_uncorrected = Number(document.getElementById("fSensoryUncorr").value) || 0;
+  state.caffeine_elapsed = Number(document.getElementById("fCaffeineElapsed").value) || 0;
+  const rawMedE = Number(document.getElementById("fMedElapsed").value);
+  state.med_elapsed_u8 = isNaN(rawMedE) ? 0 : rawMedE;
+  state.formal_dx_text = document.getElementById("fFormalDxText").value;
+  state.med_text = document.getElementById("fMedText").value;
+  state.note_text = document.getElementById("fNote").value;
+  state.db_consent = !!document.getElementById("fDbConsent").checked;
+}
+
+function saveState() {
+  syncFormToState();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  updateProgressAndCode();
+}
+
+function renderSegGroups() {
+  document.querySelectorAll("#timeSlotGroup .seg-btn").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.val) === Number(state.measure_time_slot));
+  });
+  document.querySelectorAll("#exerciseGroup .seg-btn").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.val) === Number(state.exercise_freq));
+  });
+}
+
+function renderSliders() {
+  const sEl = document.getElementById("fStress7d");
+  const sPill = document.getElementById("stressPill");
+  if (state.stress_7d === null || state.stress_7d === undefined) {
+    sPill.textContent = "미기재";
+    sPill.classList.remove("set");
+  } else {
+    sEl.value = String(state.stress_7d);
+    sPill.textContent = `${state.stress_7d} / 10`;
+    sPill.classList.add("set");
+  }
+  const cEl = document.getElementById("fTodayCond");
+  const cPill = document.getElementById("condPill");
+  if (state.today_condition === null || state.today_condition === undefined) {
+    cPill.textContent = "미기재";
+    cPill.classList.remove("set");
+  } else {
+    cEl.value = String(state.today_condition);
+    cPill.textContent = `${state.today_condition} / 10`;
+    cPill.classList.add("set");
+  }
+}
+
+function renderFormalDx() {
+  const hasReal = state.has_formal_dx || state.formal_dx_classes.some(k => k !== "none_dx");
+  document.getElementById("dxBtnNone").classList.toggle("active", !hasReal);
+  document.getElementById("dxBtnYes").classList.toggle("active", hasReal);
+  document.getElementById("formalDxExpand").hidden = !hasReal;
+
+  const grid = document.getElementById("formalDxGrid");
+  grid.innerHTML = "";
+  for (const df of FORMAL_DX_FLAGS) {
+    if (df[1] === "none_dx") continue;
+    const isChk = state.formal_dx_classes.includes(df[1]);
+    const lbl = document.createElement("label");
+    lbl.className = "chk-row" + (isChk ? " checked" : "");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = isChk;
+    cb.onchange = () => toggleFormalDx(df[1]);
+    lbl.appendChild(cb);
+    const sp = document.createElement("span");
+    sp.textContent = df[2];
+    lbl.appendChild(sp);
+    grid.appendChild(lbl);
+  }
+}
+
+function renderSevereNeuro() {
+  const row = document.getElementById("severeNeuroRow");
+  row.innerHTML = "";
+  const noneChk = state.severe_neuro_flags.length === 0;
+  const noneLbl = document.createElement("label");
+  noneLbl.className = "chk-row" + (noneChk ? " checked" : "");
+  const noneCb = document.createElement("input");
+  noneCb.type = "checkbox";
+  noneCb.checked = noneChk;
+  noneCb.onchange = () => toggleSevereNeuro("__none__");
+  noneLbl.appendChild(noneCb);
+  const noneSp = document.createElement("span");
+  noneSp.textContent = "해당 없음";
+  noneLbl.appendChild(noneSp);
+  row.appendChild(noneLbl);
+
+  for (const nf of SEVERE_NEURO_FLAGS) {
+    const isChk = state.severe_neuro_flags.includes(nf[1]);
+    const lbl = document.createElement("label");
+    lbl.className = "chk-row" + (isChk ? " warn-checked" : "");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = isChk;
+    cb.onchange = () => toggleSevereNeuro(nf[1]);
+    lbl.appendChild(cb);
+    const sp = document.createElement("span");
+    sp.textContent = nf[2];
+    lbl.appendChild(sp);
+    row.appendChild(lbl);
+  }
+}
+
+function renderMedFlags() {
+  const box = document.getElementById("medFlagsGrid");
+  box.innerHTML = "";
+  for (const mf of MED_FLAGS) {
+    const isChk = state.med_classes.includes(mf[1]);
+    const lbl = document.createElement("label");
+    lbl.className = "chk-row" + (isChk ? " checked" : "");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = isChk;
+    cb.onchange = () => toggleMed(mf[1]);
+    lbl.appendChild(cb);
+    const sp = document.createElement("span");
+    sp.textContent = mf[2];
+    lbl.appendChild(sp);
+    box.appendChild(lbl);
+  }
+}
+
+function renderTabNav() {
+  const nav = document.getElementById("tabNav");
+  nav.innerHTML = "";
+  const vis = visibleItems();
+  for (let t = 1; t <= 6; t++) {
+    const items = vis.filter(it => it.tab === t);
+    const done = items.filter(it => state.scores[it.id] !== undefined).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.role = "tab";
+    btn.setAttribute("aria-selected", state.tab === t ? "true" : "false");
+    btn.className = "tab-pill" + (state.tab === t ? " active" : "");
+    btn.textContent = `${TAB_TITLES[t]} ${done}/${items.length}`;
+    btn.onclick = () => setTab(t);
+    nav.appendChild(btn);
+  }
+  document.getElementById("prevTabBtn").disabled = (state.tab <= 1);
+  document.getElementById("nextTabBtn").textContent = state.tab >= 6 ? "완료 코드로 이동" : "다음 영역";
+}
+
+function renderQuestions() {
+  document.getElementById("youthBanner").style.display = isYouthCaregiverMode() ? "flex" : "none";
+  const box = document.getElementById("questionList");
+  box.innerHTML = "";
+  const allVis = visibleItems();
+  const visNumMap = new Map();
+  allVis.forEach((it, idx) => visNumMap.set(it.id, idx + 1));
+  let items = allVis.filter(it => it.tab === state.tab);
+  if (state.only_unanswered) {
+    items = items.filter(it => state.scores[it.id] === undefined);
+  }
+  if (items.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = state.only_unanswered
+      ? "이 영역의 모든 문항에 응답하셨습니다. 다음 영역으로 이동해 보세요."
+      : "표시할 문항이 없습니다.";
+    box.appendChild(empty);
+    return;
+  }
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const div = document.createElement("div");
+    div.className = "q-item";
+    const head = document.createElement("div");
+    head.className = "q-head";
+    const qn = document.createElement("span");
+    qn.className = "q-num";
+    qn.textContent = String(visNumMap.get(it.id) || (it.id + 1)).padStart(3, "0");
+    const qt = document.createElement("div");
+    qt.className = "q-text";
+    qt.textContent = formatQuestionText(it.text);
+    head.appendChild(qn);
+    head.appendChild(qt);
+    div.appendChild(head);
+
+    const row = document.createElement("div");
+    row.className = "scale-row";
+    const scaleSet = it.scale_type === "history" ? HISTORY_SCALE_LABELS : SCALE_LABELS;
+    for (const sc of scaleSet) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "scale-btn" + (state.scores[it.id] === sc.v ? " sel" : "");
+      b.textContent = sc.t;
+      b.onclick = () => setScore(it.id, sc.v);
+      row.appendChild(b);
+    }
+    div.appendChild(row);
+    box.appendChild(div);
+  }
+}
+
+function updateProgressAndCode() {
+  const vis = visibleItems();
+  const done = vis.filter(it => state.scores[it.id] !== undefined).length;
+  const pct = vis.length ? Math.round((done / vis.length) * 100) : 0;
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("progressText").textContent = `응답 ${done} / ${vis.length} (${pct}%)`;
+  document.getElementById("codeOutput").value = buildChecklistCode();
+}
+
+function renderAll() {
+  document.getElementById("fName").value = state.name || "";
+  document.getElementById("fBirthDate").value = state.birth_date || "";
+  document.getElementById("fAge").value = state.age || "";
+  document.getElementById("fEduLevel").value = String(state.education_level ?? 0);
+  document.getElementById("fGender").value = state.gender || "U";
+  document.getElementById("fHand").value = state.hand || "R";
+  document.getElementById("fSleep").value = state.sleep_hours || "";
+  document.getElementById("fRespondentMode").value = String(state.respondent_mode ?? 0);
+  document.getElementById("fSensoryUncorr").value = String(state.sensory_uncorrected ?? 0);
+  document.getElementById("fCaffeineElapsed").value = String(state.caffeine_elapsed ?? 0);
+  document.getElementById("fMedElapsed").value = String(state.med_elapsed_u8 ?? 0);
+  document.getElementById("fFormalDxText").value = state.formal_dx_text || "";
+  document.getElementById("fMedText").value = state.med_text || "";
+  document.getElementById("fNote").value = state.note_text || "";
+  document.getElementById("fDbConsent").checked = !!state.db_consent;
+  document.getElementById("modeBtn1").classList.toggle("active", state.mode === 1);
+  document.getElementById("modeBtn2").classList.toggle("active", state.mode === 2);
+  document.getElementById("fltAll").classList.toggle("active", !state.only_unanswered);
+  document.getElementById("fltMiss").classList.toggle("active", !!state.only_unanswered);
+  renderExactAgeHint();
+  renderSegGroups();
+  renderSliders();
+  renderFormalDx();
+  renderSevereNeuro();
+  renderMedFlags();
+  renderTabNav();
+  renderQuestions();
+  updateProgressAndCode();
+}
+
+async function copyCode() {
+  const val = document.getElementById("codeOutput").value;
+  try {
+    await navigator.clipboard.writeText(val);
+    showToast("완료 코드를 복사했습니다.");
+  } catch (_) {
+    const ta = document.getElementById("codeOutput");
+    ta.select();
+    document.execCommand("copy");
+    showToast("완료 코드를 복사했습니다.");
+  }
+}
+
+function downloadJson() {
+  syncFormToState();
+  const payload = {
+    schema_version: 4,
+    mode: state.mode,
+    name: state.name,
+    birth_date: state.birth_date,
+    age: state.age === "" ? exactAgeFromBirthDate(state.birth_date) : Number(state.age),
+    education_level: Number(state.education_level) || 0,
+    gender: state.gender,
+    hand: state.hand,
+    sleep_hours: state.sleep_hours === "" ? null : Number(state.sleep_hours),
+    measure_time_slot: Number(state.measure_time_slot) || 0,
+    respondent_mode: Number(state.respondent_mode) || 0,
+    sensory_uncorrected: Number(state.sensory_uncorrected) || 0,
+    caffeine_elapsed: Number(state.caffeine_elapsed) || 0,
+    med_elapsed_u8: Number(state.med_elapsed_u8) || 0,
+    exercise_freq: Number(state.exercise_freq) || 0,
+    stress_7d: state.stress_7d,
+    today_condition: state.today_condition,
+    formal_dx_classes: state.has_formal_dx ? state.formal_dx_classes : (state.formal_dx_classes.includes("none_dx") ? ["none_dx"] : []),
+    formal_dx_text: state.has_formal_dx ? state.formal_dx_text : "",
+    severe_neuro_flags: state.severe_neuro_flags,
+    med_classes: state.med_classes,
+    med_text: state.med_text,
+    note_text: state.note_text,
+    db_consent: !!state.db_consent,
+    scores: state.scores,
+    source_code: buildChecklistCode()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  const safeName = (state.name || "client").replace(/[^a-zA-Z0-9가-힣_-]/g, "_");
+  a.download = `qeeg_checklist_${safeName}.json`;
+  a.click();
+  showToast("JSON 파일을 저장했습니다.");
+}
+
+function resetAll() {
+  if (!confirm("지금까지 입력한 문진 내용을 모두 지울까요?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  const curMode = state.mode;
+  state = defaultState();
+  state.mode = curMode;
+  renderAll();
+  showToast("입력을 초기화했습니다.");
+}
+
+(() => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (saved) state = Object.assign(defaultState(), JSON.parse(saved));
+  } catch (_) {}
+  const params = new URLSearchParams(window.location.search);
+  const qMode = params.get("mode");
+  if (qMode === "1") state.mode = 1;
+  else if (qMode === "2") state.mode = 2;
+  const qClient = params.get("client");
+  if (qClient && !state.name) state.name = qClient;
+  renderAll();
+})();
+</script>
+</body>
+</html>
