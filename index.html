@@ -691,7 +691,7 @@
               <span>생년월일</span>
               <span class="age-hint" id="exactAgeHint"></span>
             </label>
-            <input type="date" id="fBirthDate" min="1900-01-01" max="2099-12-31" oninput="onBirthDateChange()" />
+            <input type="date" id="fBirthDate" min="1905-01-01" oninput="onBirthDateChange()" />
           </div>
           <div class="field">
             <label for="fAge">만 나이 (생년월일 미입력 시 직접 기재)</label>
@@ -1062,9 +1062,12 @@ function parseBirthDateYmd(rawBd) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
   if (!m) return [255, 0, 0, ""];
   const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
-  if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return [255, 0, 0, ""];
+  if (y < 1905 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return [255, 0, 0, ""];
   const dt = new Date(Date.UTC(y, mo - 1, d));
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== mo || dt.getUTCDate() !== d) return [255, 0, 0, ""];
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  if (dt.getTime() > todayUtc) return [255, 0, 0, ""];
   return [y - 1900, mo, d, s];
 }
 
@@ -1223,7 +1226,9 @@ function setOnlyUnanswered(flag) {
 }
 
 function setScore(idx, val) {
-  state.scores[idx] = val;
+  const iv = Number(val);
+  if (!Number.isInteger(iv) || iv < 0 || iv > 4) return;
+  state.scores[idx] = iv;
   saveState();
   renderTabNav();
   renderQuestions();
@@ -1231,12 +1236,17 @@ function setScore(idx, val) {
 }
 
 function onBirthDateChange() {
-  const val = document.getElementById("fBirthDate").value;
+  const bdEl = document.getElementById("fBirthDate");
+  if (bdEl && !bdEl.max) bdEl.max = new Date().toISOString().slice(0, 10);
+  const val = bdEl.value;
   state.birth_date = val;
   const ex = exactAgeFromBirthDate(val);
   if (ex !== null) {
     state.age = String(Math.floor(ex));
     document.getElementById("fAge").value = state.age;
+  } else if (val) {
+    state.age = "";
+    document.getElementById("fAge").value = "";
   }
   renderExactAgeHint();
   saveState();
@@ -1245,8 +1255,9 @@ function onBirthDateChange() {
 
 function renderExactAgeHint() {
   const el = document.getElementById("exactAgeHint");
+  if (!state.birth_date) { el.textContent = ""; return; }
   const ex = exactAgeFromBirthDate(state.birth_date);
-  el.textContent = ex !== null ? `만 ${ex.toFixed(1)}세` : "";
+  el.textContent = ex !== null ? `만 ${ex.toFixed(1)}세` : "생년월일 확인 필요";
 }
 
 function toggleTimeSlot(v) {
