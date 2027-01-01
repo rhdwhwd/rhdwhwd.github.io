@@ -1562,23 +1562,23 @@ function renderQuestions() {
 
 const PSYCH_INTL_DOMAINS = [
   { key: "att", title: "주의력·실행기능", ids: [18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39],
-    scaleAdult: "ASRS v1.1 (0~24점 환산)", scaleYouth: "SNAP-IV (0~3.0 평균 환산)", maxAdult: 24,
-    cutAdult: [9, 13, 17], cutYouth: [1.0, 1.5, 2.0] },
+    refAdult: "직접 선별 시 WHO ASRS v1.1 6문항 권장 (Kessler et al., 2005)",
+    refYouth: "직접 선별 시 SNAP-IV 원문 척도 권장 (Swanson et al., 2001)" },
   { key: "anx", title: "불안·과각성·걱정", ids: [43,44,45,46,47,48,49,50,60],
-    scaleAdult: "GAD-7 (0~21점 환산)", scaleYouth: "GAD-7 (0~21점 환산)", maxAdult: 21,
-    cutAdult: [5, 10, 15], cutYouth: [5, 10, 15] },
+    refAdult: "직접 선별 시 GAD-7 원문 7문항 권장 (Spitzer et al., 2006)",
+    refYouth: "직접 선별 시 GAD-7 원문 7문항 권장 (Spitzer et al., 2006)" },
   { key: "dep", title: "우울·무쾌감·소진", ids: [40,41,42,57,58,59,61],
-    scaleAdult: "PHQ-9 (0~27점 환산)", scaleYouth: "PHQ-9 (0~27점 환산)", maxAdult: 27,
-    cutAdult: [5, 10, 15], cutYouth: [5, 10, 15] },
+    refAdult: "직접 선별 시 PHQ-9 원문 9문항 권장 (Kroenke et al., 2001)",
+    refYouth: "직접 선별 시 PHQ-9 원문 9문항 권장 (Kroenke et al., 2001)" },
   { key: "slp", title: "수면·일주기 리듬", ids: [52,53,54,55,56,126],
-    scaleAdult: "ISI 불면척도 (0~28점 환산)", scaleYouth: "ISI 불면척도 (0~28점 환산)", maxAdult: 28,
-    cutAdult: [8, 15, 22], cutYouth: [8, 15, 22] },
+    refAdult: "직접 선별 시 ISI 원문 7문항 권장 (Bastien et al., 2001)",
+    refYouth: "직접 선별 시 ISI 원문 7문항 권장 (Bastien et al., 2001)" },
   { key: "soc", title: "사회인지·감각·위장", ids: [84,117,118,122,130,136,137,138,143],
-    scaleAdult: "AQ-10 선별 (0~10점 환산)", scaleYouth: "AQ-10 선별 (0~10점 환산)", maxAdult: 10,
-    cutAdult: [3, 6, 8], cutYouth: [3, 6, 8] },
+    refAdult: "직접 선별 시 AQ-10 원문 10문항 권장 (원문 시행 시 단일 의뢰 기준 >=6점, Allison et al., 2012)",
+    refYouth: "직접 선별 시 AQ-10 원문 10문항 권장 (원문 시행 시 단일 의뢰 기준 >=6점, Allison et al., 2012)" },
   { key: "adl", title: "일상 자립·적응", ids: [139,140,141,142],
-    scaleAdult: "적응기능 부담률 (0~100%)", scaleYouth: "적응기능 부담률 (0~100%)", maxAdult: 100,
-    cutAdult: [25, 45, 65], cutYouth: [25, 45, 65] }
+    refAdult: "자체 144문항 일상 자립·적응 영역 부담률 내부 참고 기준",
+    refYouth: "자체 144문항 일상 자립·적응 영역 부담률 내부 참고 기준" }
 ];
 
 function renderPsychPreview() {
@@ -1600,28 +1600,18 @@ function renderPsychPreview() {
     if (!vals.length) continue;
     totalAns += vals.length;
     const mean4 = vals.reduce((a, b) => a + b, 0) / vals.length;
-    const pct = Math.round((mean4 / 4) * 100);
-    let eqText = "", tier = "정상 범위", pillCls = "sev-ok";
-    const cuts = isYouth ? dm.cutYouth : dm.cutAdult;
-    let eqVal = 0;
-    if (dm.key === "att" && isYouth) {
-      eqVal = Math.round((mean4 * 0.75) * 100) / 100;
-      eqText = `${dm.scaleYouth}: ${eqVal.toFixed(2)}점`;
-    } else if (dm.key === "adl") {
-      eqVal = pct;
-      eqText = `${dm.scaleAdult}: ${pct}%`;
-    } else {
-      eqVal = Math.round((pct / 100) * dm.maxAdult * 10) / 10;
-      eqText = `${isYouth ? dm.scaleYouth : dm.scaleAdult}: ${eqVal.toFixed(1)}점`;
-    }
-    if (eqVal >= cuts[2]) { tier = "높은 부담"; pillCls = "sev-sev"; }
-    else if (eqVal >= cuts[1]) { tier = "중등도 부담"; pillCls = "sev-mod"; }
-    else if (eqVal >= cuts[0]) { tier = "경도 부담"; pillCls = "sev-mild"; }
+    const pct = Math.round((mean4 / 4) * 1000) / 10;
+    let tier = "낮은 부담 범위", pillCls = "sev-ok";
+    if (pct >= 65.0) { tier = "고부담 (원문 척도 직접 시행 권장)"; pillCls = "sev-sev"; }
+    else if (pct >= 45.0) { tier = "중등도 부담"; pillCls = "sev-mod"; }
+    else if (pct >= 25.0) { tier = "경도 참고 경향"; pillCls = "sev-mild"; }
+    const refGuide = isYouth ? dm.refYouth : dm.refAdult;
+    const eqText = `부담률 ${pct.toFixed(1)}% (비동등화 참고치 · ${refGuide})`;
 
-    if (!topDom || pct > topDom.pct) topDom = { title: dm.title, pct, tier };
+    if (!topDom || pct > topDom.pct) topDom = { title: dm.title, pct: Math.round(pct), tier };
     rows.push(`<tr>
       <td><strong>${dm.title}</strong> (${vals.length}문항)</td>
-      <td>${pct}%</td>
+      <td>${pct.toFixed(1)}%</td>
       <td>${eqText}</td>
       <td><span class="sev-pill ${pillCls}">${tier}</span></td>
     </tr>`);
@@ -1636,14 +1626,14 @@ function renderPsychPreview() {
   wrap.hidden = false;
   const noteText = (topDom && topDom.pct >= 45)
     ? `현재 응답에서는 <strong>${topDom.title}(${topDom.pct}%, ${topDom.tier})</strong> 영역의 주관적 불편감이 가장 두드러집니다. 이 코드를 담당자에게 전달하시면 뇌파(qEEG) 실측치 및 객관 인지검사 결과와 함께 05권·08권 정밀 분석서에서 일치 여부와 원인을 교차 풀이합니다.`
-    : `현재까지 응답한 주요 영역들은 전반적으로 안정~경도 범위입니다. 완료 코드를 전달하시면 뇌파 실측치와 대조해 숨은 피로·각성 신호가 있는지까지 함께 점검합니다.`;
+    : `현재까지 응답한 주요 영역들은 전반적으로 안정~경도 참고 범위입니다. 완료 코드를 전달하시면 뇌파 실측치와 대조해 숨은 피로·각성 신호가 있는지까지 함께 점검합니다.`;
 
   wrap.innerHTML = `
-    <h3>문진 영역별 국제 선별 척도 참고 요약 (실시간 미리보기)</h3>
-    <p class="psych-preview-sub">응답 점수를 공개 국제 선별 척도(ASRS/SNAP-IV · GAD-7 · PHQ-9 · ISI · AQ-10) 구간으로 환산한 참고치이며, 의학적 확정 진단이 아닙니다.</p>
+    <h3>자체 문진 영역 부담 지수 요약 (실시간 미리보기 · 비동등화 참고치)</h3>
+    <p class="psych-preview-sub">자체 문진 영역 부담 지수(비동등화 참고치 — 실제 공인 임상척도 시행 점수가 아니므로 임상 선별 시 WHO ASRS v1.1 6문항·SNAP-IV·GAD-7·PHQ-9·ISI·AQ-10 원문 척도 직접 시행 권장, 의학적 확정 진단 아님).</p>
     <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
       <table class="psych-tbl">
-        <thead><tr><th>문진 영역</th><th>부담률</th><th>국제 척도 환산 참고치</th><th>참고 수준</th></tr></thead>
+        <thead><tr><th>문진 영역</th><th>부담률</th><th>자체 문진 영역 부담 지수 (비동등화 참고치)</th><th>참고 수준</th></tr></thead>
         <tbody>${rows.join("")}</tbody>
       </table>
     </div>
