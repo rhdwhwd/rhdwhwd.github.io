@@ -121,7 +121,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px 14px;
   }
-  .field > label {
+  .field > label, .field-label {
     display: block;
     font-size: 12.5px;
     font-weight: 600;
@@ -235,7 +235,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 8px 12px;
     padding-bottom: 14px;
     border-bottom: 1px solid var(--line);
     margin-bottom: 18px;
@@ -367,8 +368,9 @@
   }
   .corsi-board {
     position: relative;
-    width: 100%;
+    width: min(100%, 820px, calc((100vh - 255px) * 225 / 205));
     max-width: 820px;
+    max-height: min(600px, calc(100vh - 255px));
     aspect-ratio: 225 / 205;
     background: var(--surface-tint);
     border: 1.5px solid var(--line-strong);
@@ -610,9 +612,17 @@
     .kbd-hint { display: none; }
     .cpt-stage-box { min-height: 220px; }
     .cpt-letter { font-size: 88px; }
-    .tmt-node text { font-size: 21px; }
+    .tmt-node text { font-size: 23px; }
     .res-table { font-size: 12px; }
     .res-table th, .res-table td { padding: 8px 5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 </style>
 </head>
@@ -654,7 +664,7 @@
           </select>
         </div>
         <div class="field">
-          <label>실행 기기 자동 감지</label>
+          <span class="field-label">실행 기기 자동 감지</span>
           <div class="device-chip" id="deviceChip">PC 키보드/마우스</div>
         </div>
       </div>
@@ -1052,14 +1062,26 @@ function startBattery() {
   runNextTest();
 }
 
-function abortBattery() {
+function resetTransientStageState() {
   clearStageHooks();
+  const stageBody = document.getElementById("stageBody");
+  if (stageBody) stageBody.innerHTML = "";
+  corsiState = { fwdSpan: 0, fwdCorrect: 0, bwdSpan: 0, bwdCorrect: 0 };
+  tmtState = { aSec: 0, aErr: 0, bSec: 0, bErr: 0 };
+  window._lastCorsiExpected = null;
+  session.queue = [];
+  session.qIdx = 0;
+  session.results = {};
+}
+
+function abortBattery() {
+  resetTransientStageState();
   showScreen("scrHub");
   setTopProgress(0, "대기 중");
 }
 
 function returnToHub() {
-  clearStageHooks();
+  resetTransientStageState();
   showScreen("scrHub");
   setTopProgress(0, "대기 중");
 }
@@ -1651,7 +1673,7 @@ function runTmtPart(part, isPractice) {
         <polyline id="tmtPath" fill="none" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" points=""></polyline>
         ${nodes.map((nd, i) => `
           <g class="tmt-node ${i === 0 ? "hint" : ""}" data-idx="${i}" tabindex="0" role="button" aria-label="노드 ${nd.l}">
-            <circle cx="${nd.x}" cy="${nd.y}" r="26"></circle>
+            <circle cx="${nd.x}" cy="${nd.y}" r="35"></circle>
             <text x="${nd.x}" y="${nd.y}">${nd.l}</text>
           </g>
         `).join("")}
@@ -1663,7 +1685,7 @@ function runTmtPart(part, isPractice) {
 
   const poly = document.getElementById("tmtPath");
   document.querySelectorAll("#tmtSvg .tmt-node").forEach(g => {
-    g.onclick = () => {
+    const activateNode = () => {
       if (runId !== session.activeRunId) return;
       const idx = Number(g.dataset.idx);
       if (idx < step) return;
@@ -1723,6 +1745,13 @@ function runTmtPart(part, isPractice) {
         document.getElementById("tmtErr").textContent = `진행: ${step} / ${nodes.length} · 오류: ${errors}회`;
         g.classList.add("err");
         setTimer(() => g.classList.remove("err"), 320);
+      }
+    };
+    g.onclick = activateNode;
+    g.onkeydown = (ev) => {
+      if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") {
+        ev.preventDefault();
+        activateNode();
       }
     };
   });
@@ -1861,6 +1890,23 @@ function finishBattery() {
 
   if (session.results.stroop) {
     const s = session.results.stroop;
+    if (!validateCogResult("stroop", s)) {
+      tbody.innerHTML += `<tr>
+        <td><strong>스트룹 (갈등 억제·선택주의)</strong></td>
+        <td>일치 정확도 ${s.ca ?? 0}% · 불일치 정확도 ${s.ia ?? 0}% (유효 정답 반응시간 부족)</td>
+        <td>유효 응답 부족 — 완료 코드(EEGCOG1) 미반영<div class="norm-ref-sub">일치·불일치 조건 모두 1회 이상 유효 정답이 기록되어야 연령 규범 Z점수를 산출합니다.</div></td>
+        <td>${tierBadgeHtml("주의", "재검사 권장")}</td>
+      </tr>`;
+      explainCards.push(`
+        <div class="explain-item">
+          <div class="explain-head">
+            <span class="explain-title">1. 스트룹 갈등 억제·선택주의</span>
+            <span class="explain-meta">${tierBadgeHtml("주의", "미반영 · 재검사 권장")}</span>
+          </div>
+          <p class="explain-body">일치 또는 불일치 시행에서 유효 정답 반응시간이 확보되지 않아(정확도 ${s.ca ?? 0}% / ${s.ia ?? 0}%) 왜곡된 규범 점수 산출을 막기 위해 완료 코드(EEGCOG1)에서 제외했습니다. 안내를 다시 확인하신 뒤 재검사를 권장합니다.</p>
+        </div>
+      `);
+    } else {
     const row = findRow(LIFESPAN_STROOP_NORMS, ageV);
     const zInt = clampZ((row[2] - s.int) / row[3]);
     const pInt = zToPct(zInt);
@@ -1892,10 +1938,28 @@ function finishBattery() {
         <p class="explain-body">${stDesc}</p>
       </div>
     `);
+    }
   }
 
   if (session.results.cpt) {
     const c = session.results.cpt;
+    if (!validateCogResult("cpt", c)) {
+      tbody.innerHTML += `<tr>
+        <td><strong>CPT (지속주의·충동성)</strong></td>
+        <td>누락 ${c.om ?? 100}% · 충동 ${c.cm ?? 0}% (유효 표적 반응시간 부족)</td>
+        <td>유효 응답 부족 — 완료 코드(EEGCOG1) 미반영<div class="norm-ref-sub">표적 자극에 대한 유효 반응이 부족해 연령 규범 Z점수를 산출하지 않았습니다.</div></td>
+        <td>${tierBadgeHtml("주의", "재검사 권장")}</td>
+      </tr>`;
+      explainCards.push(`
+        <div class="explain-item">
+          <div class="explain-head">
+            <span class="explain-title">2. CPT 지속주의·충동 억제</span>
+            <span class="explain-meta">${tierBadgeHtml("주의", "미반영 · 재검사 권장")}</span>
+          </div>
+          <p class="explain-body">표적 문자에 대한 유효 반응이 충분히 기록되지 않아(평균 반응시간 미산출) 완료 코드(EEGCOG1)에서 제외했습니다. 입력 키 또는 화면 터치가 정상 작동하는지 확인 후 재검사를 권장합니다.</p>
+        </div>
+      `);
+    } else {
     const row = findRow(LIFESPAN_CPT_NORMS, ageV);
     const zDp = clampZ((c.dp - row[2]) / row[3]);
     const zOm = clampZ((row[4] - c.om) / row[5]);
@@ -1932,10 +1996,28 @@ function finishBattery() {
         <p class="explain-body">${sub.desc}</p>
       </div>
     `);
+    }
   }
 
   if (session.results.corsi) {
     const k = session.results.corsi;
+    if (!validateCogResult("corsi", k)) {
+      tbody.innerHTML += `<tr>
+        <td><strong>코르시 블록 (시공간 작업기억)</strong></td>
+        <td>정방향 ${k.fs ?? 0}칸 · 역방향 ${k.bs ?? 0}칸 (유효 스팬 0)</td>
+        <td>유효 수행 부족 — 완료 코드(EEGCOG1) 미반영<div class="norm-ref-sub">정방향·역방향 모두 최소 1단계 이상 정답이 기록되어야 규범 Z점수를 산출합니다.</div></td>
+        <td>${tierBadgeHtml("주의", "재검사 권장")}</td>
+      </tr>`;
+      explainCards.push(`
+        <div class="explain-item">
+          <div class="explain-head">
+            <span class="explain-title">3. 코르시 블록 시공간 작업기억 (225×205mm 표준)</span>
+            <span class="explain-meta">${tierBadgeHtml("주의", "미반영 · 재검사 권장")}</span>
+          </div>
+          <p class="explain-body">정방향과 역방향 모두 유효 스팬이 기록되지 않아 완료 코드(EEGCOG1)에서 제외했습니다. 블록 점등이 끝난 뒤 순서대로 클릭하는 방식을 확인하고 재검사를 권장합니다.</p>
+        </div>
+      `);
+    } else {
     let zF = 0, zB = NaN, pF = 50, ssF = 100, normCitation = "", bwdNote = "", tier = "안정", kesselsNote = "";
     if (!isYouth) {
       const rowF = findRow(MONACO_2013_CORSI_FWD, ageV);
@@ -1990,10 +2072,19 @@ function finishBattery() {
         <p class="explain-body">${coDesc}</p>
       </div>
     `);
+    }
   }
 
   if (session.results.tmt) {
     const t = session.results.tmt;
+    if (!validateCogResult("tmt", t)) {
+      tbody.innerHTML += `<tr>
+        <td><strong>트레일 메이킹 A/B</strong></td>
+        <td>유효 소요시간 미산출</td>
+        <td>유효 수행 부족 — 완료 코드(EEGCOG1) 미반영<div class="norm-ref-sub">A형과 B형 모두 완료 시간이 기록되어야 규범 Z점수를 산출합니다.</div></td>
+        <td>${tierBadgeHtml("주의", "재검사 권장")}</td>
+      </tr>`;
+    } else {
     const nn = t.nn || 25;
     let zA = 0, zB = 0, normCitation = "";
     if (!isYouth && nn >= 25) {
@@ -2047,6 +2138,7 @@ function finishBattery() {
         <p class="explain-body">${tmtDesc}</p>
       </div>
     `);
+    }
   }
 
   const explainEl = document.getElementById("explainWrap");
@@ -2077,11 +2169,15 @@ async function copyCogCode() {
 function downloadCogJson() {
   const payload = Object.assign(buildCompactPayload(), { source_code: buildCogCode() });
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const blobUrl = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = blobUrl;
   const safeName = (payload.n || "client").replace(/[^a-zA-Z0-9가-힣_-]/g, "_");
   a.download = `qeeg_cog_battery_${safeName}.json`;
+  document.body.appendChild(a);
   a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
   showToast("JSON 파일을 저장했습니다.");
 }
 
