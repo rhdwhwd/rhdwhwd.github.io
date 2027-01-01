@@ -107,6 +107,7 @@
     display: flex;
     flex-direction: column;
   }
+  [hidden] { display: none !important; }
   .screen[hidden] { display: none !important; }
 
   h1 { margin: 0 0 6px; font-size: 23px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.3; }
@@ -183,7 +184,38 @@
     accent-color: var(--accent);
     flex-shrink: 0;
   }
-  .test-title { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  .test-head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .test-title { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  .test-status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .test-status-pill.todo {
+    background: var(--surface-tint);
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+  }
+  .test-status-pill.done {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-bd);
+  }
+  .test-status-pill.retry {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger-bd);
+  }
   .test-meta { font-size: 12px; font-weight: 600; color: var(--accent); margin: 2px 0 4px; }
   .test-desc { font-size: 12.5px; color: var(--muted); line-height: 1.48; }
 
@@ -228,7 +260,64 @@
     line-height: 1.55;
     margin-top: 16px;
   }
-  .notice-strip svg { flex-shrink: 0; margin-top: 2px; color: var(--muted); }
+  .notice-strip.ok {
+    border-color: var(--accent-bd);
+    background: var(--accent-soft);
+    color: #115E59;
+  }
+  .notice-strip.warn {
+    border-color: var(--warn-bd);
+    background: var(--warn-bg);
+    color: #78350F;
+  }
+  .notice-strip svg { flex-shrink: 0; margin-top: 2px; color: currentColor; }
+
+  /* Persistent Bottom Completion Code Panel */
+  body.testing-active #resultCard { display: none; }
+  .done-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .done-head-row h2 { margin: 0; }
+  .cog-progress-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 14px 0 12px;
+  }
+  .cog-progress-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .cog-progress-chip.done {
+    border-color: var(--accent-bd);
+    background: var(--accent-soft);
+  }
+  .cog-progress-chip.retry {
+    border-color: var(--danger-bd);
+    background: var(--danger-bg);
+  }
+  .cog-progress-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .cog-progress-state {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .cog-progress-chip.done .cog-progress-state { color: var(--accent); }
+  .cog-progress-chip.retry .cog-progress-state { color: var(--danger); }
 
   /* Focus Test Stage (International Clinical Window) */
   .stage-header {
@@ -256,6 +345,11 @@
     background: var(--warn-bg);
     color: var(--warn);
     border-color: var(--warn-bd);
+  }
+  .phase-pill.muted {
+    background: var(--surface-tint);
+    color: var(--muted);
+    border-color: var(--line-strong);
   }
   .stage-body {
     flex: 1;
@@ -580,7 +674,13 @@
     border-radius: var(--radius-sm);
     color: var(--ink);
     word-break: break-all;
-    margin-top: 10px;
+    margin-top: 12px;
+    resize: vertical;
+  }
+  .code-box::placeholder {
+    font-family: "Pretendard Variable", "Pretendard", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--muted);
+    opacity: 1;
   }
 
   .toast {
@@ -605,6 +705,7 @@
     .panel { padding: 18px 14px; }
     body.testing-active #scrStage { padding: 14px 12px 20px; min-height: calc(100vh - 76px); }
     .form-grid, .test-list { grid-template-columns: 1fr; }
+    .cog-progress-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .stroop-arena { min-height: 165px; }
     .stroop-word { font-size: 56px; }
     .stroop-btns { grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -644,20 +745,20 @@
     <!-- SCREEN 1: HUB / SETUP -->
     <section class="panel screen" id="scrHub" aria-labelledby="hubHeading">
       <h1 id="hubHeading">객관적 인지 기능 4종 검사</h1>
-      <p class="lead">조용한 자리에서 화면을 보며 반응 속도와 집중력, 기억력을 측정합니다. 검사 시작 시 국제 표준 비율의 대형 집중 화면으로 자동 전환되며, 완료 후 생성된 코드를 담당자에게 보내시면 국제 학술 규범과 뇌파 결과가 함께 통합 분석됩니다.</p>
+      <p class="lead">조용한 자리에서 화면을 보며 반응 속도와 집중력, 기억력을 측정합니다. 4종 검사를 마치면 맨 아래에 완료 코드가 자동으로 만들어지며, 그대로 복사해 담당자에게 보내시면 뇌파 결과와 함께 통합 분석됩니다.</p>
 
       <div class="form-grid">
         <div class="field">
           <label for="cName">성명 (선택)</label>
-          <input type="text" id="cName" placeholder="예: 김민수" maxlength="30" />
+          <input type="text" id="cName" placeholder="예: 김민수" maxlength="30" oninput="onProfileChange()" />
         </div>
         <div class="field">
           <label for="cAge">만 나이 (연령 규범 보정용)</label>
-          <input type="number" id="cAge" min="5" max="110" step="0.1" placeholder="예: 29" />
+          <input type="number" id="cAge" min="5" max="110" step="0.1" placeholder="예: 29" oninput="onProfileChange()" />
         </div>
         <div class="field">
           <label for="cEdu">교육연수 (성인 55세+ TMT 학력 규범용)</label>
-          <select id="cEdu">
+          <select id="cEdu" onchange="onProfileChange()">
             <option value="">미선택 (기본값: 13년 이상 기준)</option>
             <option value="13">13년 이상 (대학 재학·졸업 이상)</option>
             <option value="12">12년 이하 (고등학교 졸업 이하)</option>
@@ -674,32 +775,44 @@
         <div class="test-list" id="testSelectList">
           <label class="test-item checked" data-test="stroop">
             <input type="checkbox" id="chkStroop" checked onchange="syncTestChecks()" />
-            <div>
-              <div class="test-title">1. 스트룹 검사 (Stroop, 48시행)</div>
+            <div style="flex:1; min-width:0;">
+              <div class="test-head-row">
+                <div class="test-title">1. 스트룹 검사 (Stroop, 48시행)</div>
+                <span class="test-status-pill todo" id="hubStatus_stroop">미완료</span>
+              </div>
               <div class="test-meta">약 1분 30초 · 갈등 억제 · 선택적 주의</div>
               <div class="test-desc">글자 뜻이 아니라 글자에 칠해진 색깔을 빠르게 고릅니다.</div>
             </div>
           </label>
           <label class="test-item checked" data-test="cpt">
             <input type="checkbox" id="chkCpt" checked onchange="syncTestChecks()" />
-            <div>
-              <div class="test-title">2. 지속주의력 검사 (CPT, 120시행)</div>
+            <div style="flex:1; min-width:0;">
+              <div class="test-head-row">
+                <div class="test-title">2. 지속주의력 검사 (CPT, 120시행)</div>
+                <span class="test-status-pill todo" id="hubStatus_cpt">미완료</span>
+              </div>
               <div class="test-meta">약 3분 · 집중 유지 · 충동 제동 · d'</div>
               <div class="test-desc">X를 제외한 모든 글자가 뜰 때마다 최대한 빨리 누릅니다.</div>
             </div>
           </label>
           <label class="test-item checked" data-test="corsi">
             <input type="checkbox" id="chkCorsi" checked onchange="syncTestChecks()" />
-            <div>
-              <div class="test-title">3. 코르시 블록 (Corsi · 225×205 표준)</div>
+            <div style="flex:1; min-width:0;">
+              <div class="test-head-row">
+                <div class="test-title">3. 코르시 블록 (Corsi · 225×205 표준)</div>
+                <span class="test-status-pill todo" id="hubStatus_corsi">미완료</span>
+              </div>
               <div class="test-meta">약 2분 · 시공간 작업기억 (Monaco 2013/2015 규범)</div>
               <div class="test-desc">불이 켜진 블록 순서를 정방향과 역방향으로 따라 누릅니다.</div>
             </div>
           </label>
           <label class="test-item checked" data-test="tmt">
             <input type="checkbox" id="chkTmt" checked onchange="syncTestChecks()" />
-            <div>
-              <div class="test-title">4. 트레일 메이킹 A/B (국제표준 25노드)</div>
+            <div style="flex:1; min-width:0;">
+              <div class="test-head-row">
+                <div class="test-title">4. 트레일 메이킹 A/B (국제표준 25노드)</div>
+                <span class="test-status-pill todo" id="hubStatus_tmt">미완료</span>
+              </div>
               <div class="test-meta">약 2분 · 처리속도 · 인지 전환 (Tombaugh 2004 · 한글 클릭)</div>
               <div class="test-desc">숫자(1→25)와 숫자-한글 교대(1→가→2→나…→13)를 순서대로 잇습니다.</div>
             </div>
@@ -709,6 +822,7 @@
 
       <div class="btn-row">
         <button type="button" class="btn" id="btnStartBattery" onclick="startBattery()">선택한 검사 시작</button>
+        <button type="button" class="btn secondary" id="btnResumeRemaining" onclick="startRemainingTests()" hidden>남은 검사 이어하기</button>
       </div>
 
       <div class="notice-strip">
@@ -735,35 +849,51 @@
       <div class="stage-body" id="stageBody"></div>
     </section>
 
-    <!-- SCREEN 3: COMPLETION & CODE -->
-    <section class="panel screen" id="scrDone" hidden aria-labelledby="doneHeading">
-      <h2 id="doneHeading">인지검사 완료 및 국제 학술 기준 결과</h2>
-      <p class="lead">고생하셨습니다. 아래 완료 코드를 복사해 검사 담당자에게 전달하시면, 뇌파(qEEG) 및 사전 문진 결과와 함께 모든 보고서에 통합 분석됩니다.</p>
+    <!-- PERSISTENT BOTTOM COMPLETION & CODE CARD (ALWAYS VISIBLE ON MAIN VIEW) -->
+    <section class="panel" id="resultCard" aria-labelledby="doneHeading">
+      <div class="done-head-row">
+        <h2 id="doneHeading">완료 코드 전달</h2>
+        <span class="phase-pill" id="doneCountPill">0 / 4종 완료</span>
+      </div>
+      <p class="lead" id="doneLead">위 4종 인지검사를 마치면 아래에 전달용 완료 코드(EEGCOG1)가 자동으로 만들어집니다. 완료 후 코드를 복사해 문자나 카카오톡으로 담당자에게 보내 주세요.</p>
 
-      <div class="table-scroll">
-        <table class="res-table" id="summaryTable">
-          <thead>
-            <tr><th>검사 항목</th><th>실측 수행 결과</th><th>출판 규범 / 내부 참고선 (표준점수 · Z · 백분위)</th><th>AACN 2020 등급</th></tr>
-          </thead>
-          <tbody id="summaryTbody"></tbody>
-        </table>
+      <div class="cog-progress-grid" id="cogProgressGrid" aria-label="4종 인지검사 완료 현황">
+        <div class="cog-progress-chip" id="progChip_stroop"><span class="cog-progress-name">1. 스트룹</span><span class="cog-progress-state">미완료</span></div>
+        <div class="cog-progress-chip" id="progChip_cpt"><span class="cog-progress-name">2. 지속주의력(CPT)</span><span class="cog-progress-state">미완료</span></div>
+        <div class="cog-progress-chip" id="progChip_corsi"><span class="cog-progress-name">3. 코르시 블록</span><span class="cog-progress-state">미완료</span></div>
+        <div class="cog-progress-chip" id="progChip_tmt"><span class="cog-progress-name">4. 트레일 메이킹</span><span class="cog-progress-state">미완료</span></div>
       </div>
 
-      <div class="explain-wrap" id="explainWrap" aria-label="검사별 쉬운 결과 풀이"></div>
+      <div class="notice-strip" id="codeStateBanner" style="margin-top:0;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span id="codeStateText">아직 완료된 검사가 없습니다. 위에서 [선택한 검사 시작]을 눌러 4종 검사를 마치면 완료 코드가 이곳에 자동 생성됩니다.</span>
+      </div>
 
-      <div class="subsection">
-        <h3>전달용 완료 코드 (EEGCOG1)</h3>
-        <textarea class="code-box" id="cogCodeOutput" rows="5" readonly aria-label="인지검사 완료 코드"></textarea>
-        <div class="btn-row">
-          <button type="button" class="btn" onclick="copyCogCode()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-            </svg>
-            <span>완료 코드 복사</span>
-          </button>
-          <button type="button" class="btn secondary" onclick="downloadCogJson()">JSON 파일 저장</button>
-          <button type="button" class="btn ghost" onclick="returnToHub()">다시 검사하기</button>
+      <textarea class="code-box" id="cogCodeOutput" rows="4" readonly aria-label="인지검사 완료 코드" placeholder="4종 인지검사를 마치면 이곳에 전달용 완료 코드(EEGCOG1:...)가 자동으로 표시됩니다."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn" id="btnCopyCogCode" onclick="copyCogCode()" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span id="copyBtnLabel">완료 코드 복사</span>
+        </button>
+        <button type="button" class="btn secondary" id="btnDownloadCogJson" onclick="downloadCogJson()" disabled>JSON 파일 저장</button>
+        <button type="button" class="btn ghost" id="btnResetCog" onclick="resetCogBattery()">처음부터 다시 검사</button>
+      </div>
+
+      <div class="subsection" id="resultDetailWrap" hidden>
+        <h3>국제 학술 기준 결과 요약</h3>
+        <div class="table-scroll">
+          <table class="res-table" id="summaryTable">
+            <thead>
+              <tr><th>검사 항목</th><th>실측 수행 결과</th><th>출판 규범 / 내부 참고선 (표준점수 · Z · 백분위)</th><th>AACN 2020 등급</th></tr>
+            </thead>
+            <tbody id="summaryTbody"></tbody>
+          </table>
         </div>
+        <div class="explain-wrap" id="explainWrap" aria-label="검사별 쉬운 결과 풀이"></div>
       </div>
 
       <div class="notice-strip">
@@ -1022,12 +1152,54 @@ function setTimer(fn, ms) {
   return id;
 }
 
-function showScreen(id) {
-  for (const sid of ["scrHub", "scrStage", "scrDone"]) {
-    document.getElementById(sid).hidden = (sid !== id);
+const COG_STORAGE_KEY = "qeeg_cog_battery_v1";
+const TEST_META_LIST = [
+  { key: "stroop", chkId: "chkStroop", shortName: "스트룹" },
+  { key: "cpt", chkId: "chkCpt", shortName: "지속주의력(CPT)" },
+  { key: "corsi", chkId: "chkCorsi", shortName: "코르시 블록" },
+  { key: "tmt", chkId: "chkTmt", shortName: "트레일 메이킹" }
+];
+
+function saveCogState() {
+  try {
+    const data = {
+      name: document.getElementById("cName").value.trim().slice(0, 32),
+      age: document.getElementById("cAge").value.trim(),
+      edu: document.getElementById("cEdu") ? document.getElementById("cEdu").value : "",
+      results: session.results || {}
+    };
+    localStorage.setItem(COG_STORAGE_KEY, JSON.stringify(data));
+  } catch (_) {}
+}
+
+function loadCogState(urlName) {
+  try {
+    const raw = localStorage.getItem(COG_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    // Prevent loading another client's stored results when a personalized ?client= link is opened
+    if (urlName && parsed.name && parsed.name.trim() && parsed.name.trim() !== urlName.trim()) {
+      return null;
+    }
+    return parsed;
+  } catch (_) {
+    return null;
   }
-  document.body.classList.toggle("testing-active", id === "scrStage");
-  if (id !== "scrStage" && document.fullscreenElement && document.exitFullscreen) {
+}
+
+function onProfileChange() {
+  saveCogState();
+  renderCompletionPanel();
+}
+
+function showScreen(id) {
+  const isStage = id === "scrStage";
+  document.getElementById("scrHub").hidden = isStage;
+  document.getElementById("scrStage").hidden = !isStage;
+  document.getElementById("resultCard").hidden = isStage;
+  document.body.classList.toggle("testing-active", isStage);
+  if (!isStage && document.fullscreenElement && document.exitFullscreen) {
     document.exitFullscreen().catch(() => {});
   }
 }
@@ -1056,13 +1228,25 @@ function startBattery() {
   if (document.getElementById("chkTmt").checked) session.queue.push("tmt");
   if (!session.queue.length) return;
   session.qIdx = 0;
-  session.results = {};
   session.device = detectDeviceType();
+  saveCogState();
   showScreen("scrStage");
   runNextTest();
 }
 
-function resetTransientStageState() {
+function startRemainingTests() {
+  const remaining = TEST_META_LIST.filter(m => !validateCogResult(m.key, session.results[m.key]));
+  if (!remaining.length) return;
+  const remSet = new Set(remaining.map(m => m.key));
+  TEST_META_LIST.forEach(m => {
+    const cb = document.getElementById(m.chkId);
+    if (cb) cb.checked = remSet.has(m.key);
+  });
+  syncTestChecks();
+  startBattery();
+}
+
+function clearTransientStageOnly() {
   clearStageHooks();
   const stageBody = document.getElementById("stageBody");
   if (stageBody) stageBody.innerHTML = "";
@@ -1071,19 +1255,28 @@ function resetTransientStageState() {
   window._lastCorsiExpected = null;
   session.queue = [];
   session.qIdx = 0;
-  session.results = {};
 }
 
 function abortBattery() {
-  resetTransientStageState();
+  clearTransientStageOnly();
   showScreen("scrHub");
-  setTopProgress(0, "대기 중");
+  renderCompletionPanel();
 }
 
-function returnToHub() {
-  resetTransientStageState();
+function resetCogBattery() {
+  const hasAny = Object.keys(session.results || {}).length > 0;
+  if (hasAny && !confirm("지금까지 완료한 인지검사 결과를 모두 초기화할까요?")) return;
+  clearTransientStageOnly();
+  session.results = {};
+  try { localStorage.removeItem(COG_STORAGE_KEY); } catch (_) {}
+  TEST_META_LIST.forEach(m => {
+    const cb = document.getElementById(m.chkId);
+    if (cb) cb.checked = true;
+  });
+  syncTestChecks();
   showScreen("scrHub");
-  setTopProgress(0, "대기 중");
+  renderCompletionPanel();
+  showToast("인지검사 결과를 초기화했습니다.");
 }
 
 function runNextTest() {
@@ -1103,6 +1296,7 @@ function runNextTest() {
 
 function completeCurrentTest(key, metricObj) {
   session.results[key] = metricObj;
+  saveCogState();
   session.qIdx += 1;
   runNextTest();
 }
@@ -1872,16 +2066,126 @@ function classifyCptSubtype(zDp, zOm, zCm, zRt, zCv, ft, omRaw, cmRaw, ageV) {
 }
 
 function finishBattery() {
-  clearStageHooks();
-  setTopProgress(100, "검사 완료");
-  showScreen("scrDone");
+  clearTransientStageOnly();
+  saveCogState();
+  showScreen("scrHub");
+  renderCompletionPanel();
+  const card = document.getElementById("resultCard");
+  if (card) {
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
+}
 
-  const code = buildCogCode();
-  document.getElementById("cogCodeOutput").value = code;
+function renderCompletionPanel() {
+  const validKeys = [];
+  const invalidKeys = [];
+  const missingNames = [];
+  for (const m of TEST_META_LIST) {
+    const raw = session.results[m.key];
+    const isValid = validateCogResult(m.key, raw);
+    const hasAttempt = raw !== undefined && raw !== null;
+    if (isValid) validKeys.push(m.key);
+    else if (hasAttempt) {
+      invalidKeys.push(m.key);
+      missingNames.push(m.shortName);
+    } else {
+      missingNames.push(m.shortName);
+    }
 
+    const hubPill = document.getElementById("hubStatus_" + m.key);
+    if (hubPill) {
+      if (isValid) {
+        hubPill.textContent = "완료";
+        hubPill.className = "test-status-pill done";
+      } else if (hasAttempt) {
+        hubPill.textContent = "재검사 필요";
+        hubPill.className = "test-status-pill retry";
+      } else {
+        hubPill.textContent = "미완료";
+        hubPill.className = "test-status-pill todo";
+      }
+    }
+
+    const chip = document.getElementById("progChip_" + m.key);
+    if (chip) {
+      const stEl = chip.querySelector(".cog-progress-state");
+      chip.className = "cog-progress-chip" + (isValid ? " done" : (hasAttempt ? " retry" : ""));
+      if (stEl) stEl.textContent = isValid ? "완료" : (hasAttempt ? "재검사 필요" : "미완료");
+    }
+  }
+
+  const nValid = validKeys.length;
+  const pct = Math.round((nValid / 4) * 100);
+  setTopProgress(pct, nValid === 4 ? "4 / 4종 완료" : (nValid > 0 ? `완료 ${nValid} / 4종` : "완료 0 / 4종"));
+
+  const countPill = document.getElementById("doneCountPill");
+  if (countPill) {
+    countPill.textContent = `${nValid} / 4종 완료`;
+    countPill.className = "phase-pill" + (nValid === 0 ? " muted" : (nValid < 4 ? " practice" : ""));
+  }
+
+  const resumeBtn = document.getElementById("btnResumeRemaining");
+  if (resumeBtn) {
+    const remCount = 4 - nValid;
+    if (nValid > 0 && remCount > 0) {
+      resumeBtn.hidden = false;
+      resumeBtn.textContent = `남은 ${remCount}종 이어서 하기`;
+    } else if (invalidKeys.length > 0) {
+      resumeBtn.hidden = false;
+      resumeBtn.textContent = "재검사 필요한 항목 다시 하기";
+    } else {
+      resumeBtn.hidden = true;
+    }
+  }
+
+  const leadEl = document.getElementById("doneLead");
+  const bannerEl = document.getElementById("codeStateBanner");
+  const bannerTxt = document.getElementById("codeStateText");
+  const codeTa = document.getElementById("cogCodeOutput");
+  const copyBtn = document.getElementById("btnCopyCogCode");
+  const jsonBtn = document.getElementById("btnDownloadCogJson");
+
+  if (nValid === 4) {
+    leadEl.textContent = "4종 인지검사를 모두 마쳤습니다. 아래 완료 코드를 복사해 문자나 카카오톡으로 담당자에게 보내시거나, JSON 파일로 저장해 전달해 주세요.";
+    bannerEl.className = "notice-strip ok";
+    bannerTxt.textContent = "4종 인지검사 완료 코드가 준비되었습니다. [완료 코드 복사] 버튼을 눌러 담당자에게 보내 주세요.";
+    codeTa.value = buildCogCode();
+    copyBtn.disabled = false;
+    jsonBtn.disabled = false;
+  } else if (nValid > 0) {
+    leadEl.textContent = `현재 ${nValid} / 4종 검사가 완료되어 아래 코드에 반영되었습니다. 남은 검사(${missingNames.join(", ")})를 마저 진행하시거나, 현재 완료 코드만 복사해 담당자에게 보낼 수 있습니다.`;
+    bannerEl.className = "notice-strip warn";
+    bannerTxt.textContent = `아직 미완료 검사가 남아 있습니다(${missingNames.join(", ")}). 위 [남은 ${4 - nValid}종 이어서 하기]로 마저 진행하시면 4종 전체 결과가 아래 코드에 자동 합산됩니다.`;
+    codeTa.value = buildCogCode();
+    copyBtn.disabled = false;
+    jsonBtn.disabled = false;
+  } else if (invalidKeys.length > 0) {
+    leadEl.textContent = "유효 응답이 부족해 완료 코드를 생성하지 못했습니다. 안내를 다시 확인하신 뒤 해당 검사를 다시 진행해 주세요.";
+    bannerEl.className = "notice-strip warn";
+    bannerTxt.textContent = "유효한 수행 기록이 없어 완료 코드가 비어 있습니다. 재검사 후 다시 확인해 주세요.";
+    codeTa.value = "";
+    copyBtn.disabled = true;
+    jsonBtn.disabled = true;
+  } else {
+    leadEl.textContent = "위 4종 인지검사를 마치면 아래에 전달용 완료 코드(EEGCOG1)가 자동으로 만들어집니다. 완료 후 코드를 복사해 문자나 카카오톡으로 담당자에게 보내 주세요.";
+    bannerEl.className = "notice-strip";
+    bannerTxt.textContent = "아직 완료된 검사가 없습니다. 위에서 [선택한 검사 시작]을 눌러 4종 검사를 마치면 완료 코드가 이곳에 자동 생성됩니다.";
+    codeTa.value = "";
+    copyBtn.disabled = true;
+    jsonBtn.disabled = true;
+  }
+
+  const detailWrap = document.getElementById("resultDetailWrap");
   const tbody = document.getElementById("summaryTbody");
   tbody.innerHTML = "";
   const explainCards = [];
+  const hasAnyAttempt = nValid > 0 || invalidKeys.length > 0;
+  if (detailWrap) detailWrap.hidden = !hasAnyAttempt;
+  if (!hasAnyAttempt) {
+    document.getElementById("explainWrap").innerHTML = "";
+    return;
+  }
   const ageIn = Number(document.getElementById("cAge").value);
   const ageV = (!isNaN(ageIn) && ageIn >= 4) ? ageIn : 30;
   const isYouth = ageV < 18;
@@ -2154,19 +2458,40 @@ function finishBattery() {
 }
 
 async function copyCogCode() {
-  const val = document.getElementById("cogCodeOutput").value;
+  const ta = document.getElementById("cogCodeOutput");
+  const val = ta.value.trim();
+  if (!val) {
+    showToast("먼저 인지검사를 완료해 주세요.");
+    return;
+  }
+  const nValid = TEST_META_LIST.filter(m => validateCogResult(m.key, session.results[m.key])).length;
+  const okMsg = nValid === 4
+    ? "4종 인지검사 완료 코드를 복사했습니다. 담당자에게 붙여넣어 보내 주세요."
+    : `현재 ${nValid} / 4종 완료 코드를 복사했습니다. 담당자에게 붙여넣어 보내 주세요.`;
   try {
     await navigator.clipboard.writeText(val);
-    showToast("인지검사 완료 코드를 복사했습니다.");
+    showToast(okMsg);
   } catch (_) {
-    const ta = document.getElementById("cogCodeOutput");
+    ta.focus();
     ta.select();
+    ta.setSelectionRange(0, val.length);
     document.execCommand("copy");
-    showToast("인지검사 완료 코드를 복사했습니다.");
+    showToast(okMsg);
+  }
+  const lbl = document.getElementById("copyBtnLabel");
+  if (lbl) {
+    lbl.textContent = "복사 완료";
+    clearTimeout(window._copyBtnTimer);
+    window._copyBtnTimer = setTimeout(() => { lbl.textContent = "완료 코드 복사"; }, 1800);
   }
 }
 
 function downloadCogJson() {
+  const nValid = TEST_META_LIST.filter(m => validateCogResult(m.key, session.results[m.key])).length;
+  if (nValid === 0) {
+    showToast("먼저 인지검사를 완료해 주세요.");
+    return;
+  }
   const payload = Object.assign(buildCompactPayload(), { source_code: buildCogCode() });
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const blobUrl = URL.createObjectURL(blob);
@@ -2185,13 +2510,26 @@ function downloadCogJson() {
   const dev = detectDeviceType();
   session.device = dev;
   document.getElementById("deviceChip").textContent = dev === "mobile" ? "모바일·태블릿 터치" : "PC 키보드/마우스";
-  const qName = PARAMS.get("client") || PARAMS.get("name");
+  const qName = (PARAMS.get("client") || PARAMS.get("name") || "").trim();
+  const qAge = (PARAMS.get("age") || "").trim();
+  const qEdu = (PARAMS.get("edu") || "").trim();
+
+  const saved = loadCogState(qName);
+  if (saved) {
+    if (saved.name) document.getElementById("cName").value = saved.name;
+    if (saved.age) document.getElementById("cAge").value = saved.age;
+    if ((saved.edu === "12" || saved.edu === "13") && document.getElementById("cEdu")) {
+      document.getElementById("cEdu").value = saved.edu;
+    }
+    if (saved.results && typeof saved.results === "object") {
+      session.results = saved.results;
+    }
+  }
   if (qName) document.getElementById("cName").value = qName;
-  const qAge = PARAMS.get("age");
   if (qAge) document.getElementById("cAge").value = qAge;
-  const qEdu = PARAMS.get("edu");
   if ((qEdu === "12" || qEdu === "13") && document.getElementById("cEdu")) document.getElementById("cEdu").value = qEdu;
   syncTestChecks();
+  renderCompletionPanel();
 })();
 </script>
 </body>
