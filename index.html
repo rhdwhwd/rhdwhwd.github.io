@@ -1408,9 +1408,11 @@ function syncFormToState() {
 }
 
 const STATE_TTL_MS = 2 * 60 * 60 * 1000;
+const INIT_CLIENT_PARAM = (new URLSearchParams(window.location.search).get("client") || "").trim();
 
 function saveState() {
   syncFormToState();
+  state.clientParam = INIT_CLIENT_PARAM;
   state.savedAt = Date.now();
   try {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1824,7 +1826,8 @@ function resetAll() {
       const parsed = JSON.parse(saved);
       const isExpired = !parsed || !parsed.savedAt || (Date.now() - Number(parsed.savedAt)) > STATE_TTL_MS;
       const savedName = (parsed && parsed.name ? String(parsed.name).trim() : "");
-      const isClientMismatch = !!(qClient && savedName && savedName !== qClient);
+      const savedClient = (parsed && typeof parsed.clientParam === "string") ? parsed.clientParam.trim() : "";
+      const isClientMismatch = qClient ? (savedName !== qClient || savedClient !== qClient) : (savedClient !== "");
       if (isExpired || isClientMismatch) {
         sessionStorage.removeItem(STORAGE_KEY);
       } else if (parsed && typeof parsed === "object") {
