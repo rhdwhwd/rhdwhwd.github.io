@@ -1154,6 +1154,7 @@ function setTimer(fn, ms) {
 
 const COG_STORAGE_KEY = "qeeg_cog_battery_v1";
 const COG_TTL_MS = 2 * 60 * 60 * 1000;
+const INIT_COG_CLIENT = (PARAMS.get("client") || PARAMS.get("name") || "").trim();
 const TEST_META_LIST = [
   { key: "stroop", chkId: "chkStroop", shortName: "스트룹" },
   { key: "cpt", chkId: "chkCpt", shortName: "지속주의력(CPT)" },
@@ -1165,6 +1166,7 @@ function saveCogState() {
   try {
     const data = {
       name: document.getElementById("cName").value.trim().slice(0, 32),
+      clientParam: INIT_COG_CLIENT,
       age: document.getElementById("cAge").value.trim(),
       edu: document.getElementById("cEdu") ? document.getElementById("cEdu").value : "",
       results: session.results || {},
@@ -1187,8 +1189,11 @@ function loadCogState(urlName) {
       sessionStorage.removeItem(COG_STORAGE_KEY);
       return null;
     }
-    // Prevent loading another client's stored results when a personalized ?client= link is opened
-    if (urlName && parsed.name && parsed.name.trim() && parsed.name.trim() !== urlName.trim()) {
+    const u = (urlName || "").trim();
+    const savedName = (parsed.name ? String(parsed.name).trim() : "");
+    const savedClient = (typeof parsed.clientParam === "string") ? parsed.clientParam.trim() : "";
+    const isClientMismatch = u ? (savedName !== u || savedClient !== u) : (savedClient !== "");
+    if (isClientMismatch) {
       sessionStorage.removeItem(COG_STORAGE_KEY);
       return null;
     }
@@ -2494,13 +2499,11 @@ async function copyCogCode() {
     document.execCommand("copy");
     showToast(okMsg);
   }
-  if (nValid === 4) {
-    try {
-      sessionStorage.removeItem(COG_STORAGE_KEY);
-      localStorage.removeItem(COG_STORAGE_KEY);
-    } catch (err) {
-      console.warn("Cognitive battery storage cleanup notice:", err);
-    }
+  try {
+    sessionStorage.removeItem(COG_STORAGE_KEY);
+    localStorage.removeItem(COG_STORAGE_KEY);
+  } catch (err) {
+    console.warn("Cognitive battery storage cleanup notice:", err);
   }
   const lbl = document.getElementById("copyBtnLabel");
   if (lbl) {
