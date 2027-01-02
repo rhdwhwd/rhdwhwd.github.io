@@ -1112,10 +1112,10 @@ function toggleFullscreen() {
   const btn = document.getElementById("btnFullscreen");
   if (!document.fullscreenElement) {
     if (document.documentElement.requestFullscreen) {
-      document.documentElement.requestFullscreen().catch(() => {});
+      document.documentElement.requestFullscreen().catch(err => console.warn("Fullscreen enter skipped:", err));
     }
   } else if (document.exitFullscreen) {
-    document.exitFullscreen().catch(() => {});
+    document.exitFullscreen().catch(err => console.warn("Fullscreen exit skipped:", err));
   }
   if (btn) btn.textContent = document.fullscreenElement ? "창 모드" : "전체 화면";
 }
@@ -1153,6 +1153,7 @@ function setTimer(fn, ms) {
 }
 
 const COG_STORAGE_KEY = "qeeg_cog_battery_v1";
+const COG_TTL_MS = 2 * 60 * 60 * 1000;
 const TEST_META_LIST = [
   { key: "stroop", chkId: "chkStroop", shortName: "스트룹" },
   { key: "cpt", chkId: "chkCpt", shortName: "지속주의력(CPT)" },
@@ -1166,24 +1167,34 @@ function saveCogState() {
       name: document.getElementById("cName").value.trim().slice(0, 32),
       age: document.getElementById("cAge").value.trim(),
       edu: document.getElementById("cEdu") ? document.getElementById("cEdu").value : "",
-      results: session.results || {}
+      results: session.results || {},
+      savedAt: Date.now()
     };
-    localStorage.setItem(COG_STORAGE_KEY, JSON.stringify(data));
-  } catch (_) {}
+    sessionStorage.setItem(COG_STORAGE_KEY, JSON.stringify(data));
+  } catch (err) {
+    console.warn("Cognitive battery session save unavailable:", err);
+  }
 }
 
 function loadCogState(urlName) {
   try {
-    const raw = localStorage.getItem(COG_STORAGE_KEY);
+    localStorage.removeItem(COG_STORAGE_KEY);
+    const raw = sessionStorage.getItem(COG_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return null;
+    if (!parsed.savedAt || (Date.now() - Number(parsed.savedAt)) > COG_TTL_MS) {
+      sessionStorage.removeItem(COG_STORAGE_KEY);
+      return null;
+    }
     // Prevent loading another client's stored results when a personalized ?client= link is opened
     if (urlName && parsed.name && parsed.name.trim() && parsed.name.trim() !== urlName.trim()) {
+      sessionStorage.removeItem(COG_STORAGE_KEY);
       return null;
     }
     return parsed;
-  } catch (_) {
+  } catch (err) {
+    console.warn("Cognitive battery session restore skipped:", err);
     return null;
   }
 }
@@ -1200,7 +1211,7 @@ function showScreen(id) {
   document.getElementById("resultCard").hidden = isStage;
   document.body.classList.toggle("testing-active", isStage);
   if (!isStage && document.fullscreenElement && document.exitFullscreen) {
-    document.exitFullscreen().catch(() => {});
+    document.exitFullscreen().catch(err => console.warn("Fullscreen exit skipped:", err));
   }
 }
 
@@ -1268,7 +1279,12 @@ function resetCogBattery() {
   if (hasAny && !confirm("지금까지 완료한 인지검사 결과를 모두 초기화할까요?")) return;
   clearTransientStageOnly();
   session.results = {};
-  try { localStorage.removeItem(COG_STORAGE_KEY); } catch (_) {}
+  try {
+    sessionStorage.removeItem(COG_STORAGE_KEY);
+    localStorage.removeItem(COG_STORAGE_KEY);
+  } catch (err) {
+    console.warn("Cognitive battery storage reset notice:", err);
+  }
   TEST_META_LIST.forEach(m => {
     const cb = document.getElementById(m.chkId);
     if (cb) cb.checked = true;
@@ -2477,6 +2493,14 @@ async function copyCogCode() {
     ta.setSelectionRange(0, val.length);
     document.execCommand("copy");
     showToast(okMsg);
+  }
+  if (nValid === 4) {
+    try {
+      sessionStorage.removeItem(COG_STORAGE_KEY);
+      localStorage.removeItem(COG_STORAGE_KEY);
+    } catch (err) {
+      console.warn("Cognitive battery storage cleanup notice:", err);
+    }
   }
   const lbl = document.getElementById("copyBtnLabel");
   if (lbl) {
